@@ -1,3 +1,4 @@
+import { t } from '../language.js';
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
@@ -16,12 +17,12 @@ export default class extends Controller {
         }
 
         navigator.clipboard?.writeText(text)
-            .then(() => this.showToast('Copiado', 'El contenido está en el portapapeles'))
-            .catch(() => this.showToast('Error', 'No se pudo copiar', true));
+            .then(() => this.showToast(t('Copiado'), t('El contenido está en el portapapeles')))
+            .catch(() => this.showToast('Error', t('No se pudo copiar'), true));
     }
 
     confirm(event) {
-        if (!window.confirm(this.confirmValue || '¿Seguro?')) {
+        if (!window.confirm(this.confirmValue || t('¿Seguro?'))) {
             event.preventDefault();
         }
     }

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { language, onLanguageChange, prize, t, voiceLocale } from '../language.js';
+import React, { useSyncExternalStore, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import QRCodeStyling from 'qr-code-styling';
 import logoB from '@assets/logo-b.png';
@@ -134,17 +135,14 @@ const GlassButton = ({ children, onClick, active = false, variant = 'primary', d
     return <button {...rest} onClick={onClick} disabled={disabled} className={`${baseStyles} ${variants[variant]} ${disabled ? 'opacity-30 cursor-not-allowed transform-none' : ''} ${className}`}>{children}</button>;
 };
 
-const Ball3D = ({ number, size = "md", animate = false }) => {
-    const sizeClasses = {
-        sm: "w-7 h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-[10px] sm:text-xs md:text-sm lg:text-lg",
-        md: "w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 text-lg sm:text-xl md:text-2xl",
-        xl: "w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 lg:w-40 lg:h-40 xl:w-48 xl:h-48 text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl"
-    };
-    return <div className={`sphere rounded-full aspect-square flex items-center justify-center text-slate-800 font-bold relative z-10 ${sizeClasses[size]} ${animate ? 'animate-enter' : ''}`}><span className="relative z-20 tracking-tighter" style={{ fontFamily: 'Inter, sans-serif' }}>{number}</span></div>;
-};
+const Ball3D = ({ number, animate = false }) => (
+    <div className={`sphere rounded-full aspect-square flex items-center justify-center text-slate-800 font-bold relative z-10 ${animate ? 'animate-enter' : ''}`}>
+        <span className="tracking-tighter">{number}</span>
+    </div>
+);
 
 const BetaBadge = () => (
-    <div className="fixed top-4 right-4 z-[9999]">
+    <div className="beta-badge pointer-events-none">
         <div className="bg-gradient-to-r from-[#8b5cf6] to-[#f25dad] text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-pulse">
             BETA
         </div>
@@ -154,7 +152,7 @@ const BetaBadge = () => (
 const StatusBadge = ({ status }) => {
     const styles = { PLAYING: "bg-green-500/20 text-green-300 border-green-500/30", PAUSED: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30", CHECKING: "bg-blue-500/20 text-blue-300 border-blue-500/30", STOPPED: "bg-slate-500/20 text-slate-300 border-slate-500/30" };
     const labels = { PLAYING: "EN JUEGO", PAUSED: "PAUSA", CHECKING: "COMPROBANDO", STOPPED: "ESPERANDO" };
-    return <div className={`px-2 py-1 md:px-3 md:py-1 rounded-full text-[9px] md:text-[10px] font-bold tracking-widest border backdrop-blur-md ${styles[status]}`}><span className="w-1.5 h-1.5 rounded-full bg-current inline-block mr-1 md:mr-2 animate-pulse"></span>{labels[status]}</div>;
+    return <div className={`px-2 py-1 md:px-3 md:py-1 rounded-full text-[9px] md:text-[10px] font-bold tracking-widest border backdrop-blur-md ${styles[status]}`}><span className="w-1.5 h-1.5 rounded-full bg-current inline-block mr-1 md:mr-2 animate-pulse"></span>{t(labels[status])}</div>;
 };
 
 // --- BINGO LOGO COMPONENT (CLEAN VERSION) ---
@@ -178,24 +176,24 @@ const printCards = async (numCards = 12) => {
         const response = await fetch(`/api/cartones/plantillas?cantidad=${numCards}`);
         if (!response.ok) {
             const error = await response.json();
-            alert(error.mensaje || 'Error al obtener cartones');
+            alert(t(error.mensaje || 'Error al obtener cartones', 'Could not load cards'));
             return;
         }
         const data = await response.json();
         const cartones = data.cartones;
 
         if (!cartones || cartones.length === 0) {
-            alert('No se encontraron cartones en ese rango');
+            alert(t('No se encontraron cartones en ese rango'));
             return;
         }
 
         const printWindow = window.open('', '_blank');
-        if (!printWindow) { alert("Por favor, permite los pop-ups para imprimir"); return; }
+        if (!printWindow) { alert(t('Por favor, permite los pop-ups para imprimir')); return; }
 
         let htmlContent = `
-            <html>
+            <html lang="${language}">
             <head>
-                <title>Cartones BingoEnCasa.es</title>
+                <title>BingoEnCasa.es · ${t('Cartones')}</title>
                 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
                 <style>
                     @media print {
@@ -325,7 +323,7 @@ const printCards = async (numCards = 12) => {
             </head>
             <body>
                 <button onclick="window.print()" class="print-btn no-print">
-                    Imprimir ${cartones.length} Cartones
+                    ${t('Imprimir')} ${cartones.length} ${t('cartones')}
                 </button>
                 <div class="print-page">
         `;
@@ -367,7 +365,7 @@ const printCards = async (numCards = 12) => {
         printWindow.document.close();
     } catch (error) {
         console.error('Error fetching cards:', error);
-        alert('Error de conexión al obtener cartones');
+        alert(t('Error de conexión al obtener cartones'));
     }
 };
 
@@ -404,22 +402,22 @@ const LandingPage = ({ onSelectMode }) => {
     };
 
     return (
-        <div className="h-screen w-screen flex flex-col items-center justify-center p-8 animate-enter overflow-hidden">
-            <div className="text-center mb-8 md:mb-12 flex flex-col items-center">
-                <div className="mb-4">
-                    <BingoLogo className="w-24 h-24 md:w-32 md:h-32" />
+        <div className="landing flex flex-col items-center my-auto w-full animate-enter">
+            <div className="text-center flex flex-col items-center">
+                <div className="mb-2">
+                    <BingoLogo className="landing-logo" />
                 </div>
-                <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-2">BINGOENCASA<span className="opacity-50 font-normal">.ES</span></h1>
+                <h1 className="text-[clamp(1.25rem,7vw,3rem)] font-black tracking-tight">BINGOENCASA<span className="opacity-50 font-normal">.ES</span></h1>
                 <div className="text-white/70">
                     <ThraxCredit />
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-6 w-full max-w-4xl">
                 {/* Option 1: Solo/Bombo */}
                 <div
                     onClick={handleSelectBombo}
-                    className={`glass-panel p-6 md:p-8 rounded-3xl transition-all group border ${
+                    className={`mode-card glass-panel rounded-3xl transition-all group border ${
                         systemStatus.modoBombo
                             ? 'cursor-pointer hover:bg-white/5 border-white/10 hover:border-white/20 hover:scale-[1.02]'
                             : 'cursor-not-allowed opacity-50 border-white/5'
@@ -428,15 +426,15 @@ const LandingPage = ({ onSelectMode }) => {
                     <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center mb-4 md:mb-6 group-hover:scale-110 transition-transform">
                         <Icons.Tv className="w-6 h-6 md:w-8 md:h-8" />
                     </div>
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">Modo Bombo (Clásico)</h2>
-                    <p className="text-sm md:text-base text-white/50 mb-4 md:mb-6">Usa la TV solo para cantar números. Ideal si ya tenéis cartones impresos o físicos.</p>
+                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t('Modo Bombo (Clásico)')}</h2>
+                    <p className="text-sm md:text-base text-white/50 mb-4 md:mb-6">{t('Usa la TV solo para cantar números. Ideal si ya tenéis cartones impresos o físicos.')}</p>
                     {systemStatus.modoBombo ? (
                         <div className="flex items-center text-blue-300 text-xs md:text-sm font-bold uppercase tracking-widest">
-                            Jugar Ahora <span className="ml-2 group-hover:translate-x-1 transition-transform">→</span>
+                            {t('Jugar Ahora')} <span className="ml-2 group-hover:translate-x-1 transition-transform">→</span>
                         </div>
                     ) : (
                         <div className="text-red-400 text-xs md:text-sm font-bold uppercase tracking-widest">
-                            No Disponible
+                            {t('No Disponible')}
                         </div>
                     )}
                 </div>
@@ -444,7 +442,7 @@ const LandingPage = ({ onSelectMode }) => {
                 {/* Option 2: Online Host */}
                 <div
                     onClick={handleSelectFiesta}
-                    className={`glass-panel p-6 md:p-8 rounded-3xl transition-all group border ${
+                    className={`mode-card glass-panel rounded-3xl transition-all group border ${
                         systemStatus.modoFiesta && !systemStatus.fiestaLleno
                             ? 'cursor-pointer hover:bg-white/5 border-white/10 hover:border-white/20 hover:scale-[1.02]'
                             : 'cursor-not-allowed opacity-50 border-white/5'
@@ -453,39 +451,40 @@ const LandingPage = ({ onSelectMode }) => {
                     <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-pink-500/20 text-pink-300 flex items-center justify-center mb-4 md:mb-6 group-hover:scale-110 transition-transform">
                         <Icons.Users className="w-6 h-6 md:w-8 md:h-8" />
                     </div>
-                    <h2 className="text-xl md:text-2xl font-bold mb-2">Modo Fiesta (Online)</h2>
-                    <p className="text-sm md:text-base text-white/50 mb-4 md:mb-6">Crea una sala interactiva. Tus amigos se unen y juegan desde sus móviles.</p>
+                    <h2 className="text-xl md:text-2xl font-bold mb-2">{t('Modo Fiesta (Online)')}</h2>
+                    <p className="text-sm md:text-base text-white/50 mb-4 md:mb-6">{t('Crea una sala interactiva. Tus amigos se unen y juegan desde sus móviles.')}</p>
                     {!systemStatus.modoFiesta ? (
                         <div className="text-red-400 text-xs md:text-sm font-bold uppercase tracking-widest">
-                            No Disponible
+                            {t('No Disponible')}
                         </div>
                     ) : systemStatus.fiestaLleno ? (
                         <div className="text-yellow-400 text-xs md:text-sm font-bold uppercase tracking-widest">
-                            Lleno - Espera unos minutos
+                            {t('Lleno - Espera unos minutos')}
                         </div>
                     ) : (
                         <div className="flex items-center text-pink-300 text-xs md:text-sm font-bold uppercase tracking-widest">
-                            Crear Sala <span className="ml-2 group-hover:translate-x-1 transition-transform">→</span>
+                            {t('Crear Sala')} <span className="ml-2 group-hover:translate-x-1 transition-transform">→</span>
                         </div>
                     )}
                 </div>
             </div>
 
-            <div className="glass rounded-xl p-4 flex flex-col sm:flex-row items-center gap-3">
+            <div className="glass rounded-xl p-3 flex flex-wrap justify-center items-center gap-3 max-w-full">
                 <div className="flex items-center gap-2">
                     <Icons.Printer className="w-5 h-5 text-white/50" />
-                    <span className="text-sm text-white/70">Imprimir</span>
+                    <span className="text-sm text-white/70">{t('Imprimir')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <input
                         type="number"
+                        aria-label={t('Cartones')}
                         min="1"
                         max="200"
                         value={cardCount}
                         onChange={(e) => setCardCount(Math.min(200, Math.max(1, parseInt(e.target.value) || 1)))}
                         className="w-20 bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center text-white font-bold focus:outline-none focus:border-pink-500"
                     />
-                    <span className="text-sm text-white/50">cartones</span>
+                    <span className="text-sm text-white/50">{t('cartones')}</span>
                 </div>
                 <button
                     onClick={handleGeneratePdf}
@@ -495,10 +494,10 @@ const LandingPage = ({ onSelectMode }) => {
                     {isGenerating ? (
                         <>
                             <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                            Cargando...
+                            {t('Cargando...')}
                         </>
                     ) : (
-                        'Generar PDF'
+                        t('Generar PDF')
                     )}
                 </button>
             </div>
@@ -572,6 +571,7 @@ const useWakeLock = (active) => {
 
 // --- MAIN APP ---
 const App = () => {
+    const locale = useSyncExternalStore(onLanguageChange, () => language);
     // Sala de Modo Fiesta que quedó abierta antes de recargar (se valida contra el servidor al montar).
     const [savedFiesta] = useState(loadFiestaHost);
     const restoringGame = !!savedFiesta?.partidaId;
@@ -695,17 +695,19 @@ const App = () => {
     useEffect(() => {
         if (!synth) return;
         const loadVoices = () => {
-            const available = synth.getVoices().filter(v => v.lang.startsWith('es'));
+            const available = synth.getVoices().filter(v => v.lang.toLowerCase().startsWith(locale));
             setVoices(available);
-            if (available.length > 0) {
+            if (!available.length) setSelectedVoice(null);
+            else {
                 const premiumVoice = available.find(v => v.name.includes('Monica') || v.name.includes('Google') || v.name.includes('Premium'));
-                const standardVoice = available.find(v => v.lang === 'es-ES') || available[0];
+                const standardVoice = available.find(v => v.lang === voiceLocale()) || available[0];
                 setSelectedVoice(premiumVoice || standardVoice);
             }
         };
         loadVoices();
-        if (speechSynthesis.onvoiceschanged !== undefined) { speechSynthesis.onvoiceschanged = loadVoices; }
-    }, [synth]);
+        synth.addEventListener?.('voiceschanged', loadVoices);
+        return () => synth.removeEventListener?.('voiceschanged', loadVoices);
+    }, [synth, locale]);
 
     // Save game state to localStorage (only in local mode, not fiesta)
     useEffect(() => {
@@ -748,9 +750,9 @@ const App = () => {
 
     const speakText = (text) => {
         if (!speechEnabled || !synth) return;
-        synth.cancel();
+        synth?.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'es-ES';
+        utterance.lang = selectedVoice?.lang || voiceLocale();
         utterance.rate = 1.1;
         if (selectedVoice) utterance.voice = selectedVoice;
         synth.speak(utterance);
@@ -763,7 +765,7 @@ const App = () => {
         }
         
         isSpeakingRef.current = true;
-        synth.cancel();
+        synth?.cancel();
 
         // En Android e iOS speechSynthesis a veces no dispara onend ni onerror:
         // sin este tope, el sorteo se quedaría esperando para siempre.
@@ -778,14 +780,15 @@ const App = () => {
         const safety = setTimeout(finish, 6000);
         
         const utterance = new SpeechSynthesisUtterance(num.toString());
-        utterance.lang = 'es-ES';
+        utterance.lang = selectedVoice?.lang || voiceLocale();
         utterance.rate = speed < 2500 ? 1.2 : 1.0;
         if (selectedVoice) utterance.voice = selectedVoice;
 
         if (NICKNAMES[num] && speed > 2500) {
+            const nickname = t(NICKNAMES[num]);
             utterance.onend = () => {
-                const nick = new SpeechSynthesisUtterance(NICKNAMES[num]);
-                nick.lang = 'es-ES';
+                const nick = new SpeechSynthesisUtterance(nickname);
+                nick.lang = utterance.lang;
                 nick.pitch = 1.1;
                 if (selectedVoice) nick.voice = selectedVoice;
                 nick.onend = finish;
@@ -897,12 +900,12 @@ const App = () => {
     const togglePlayPause = () => {
         if (gameStatus === 'PLAYING') {
             setGameStatus('PAUSED');
-            synth.cancel();
+            synth?.cancel();
         } else if (drawnNumbers.length < 90) {
             setGameStatus('PLAYING');
             setCheckType(null);
             setResultPopup(null);
-            if(drawnNumbers.length > 0) { speakText(`Continuamos para ${targetPrize.toLowerCase()}`); }
+            if(drawnNumbers.length > 0) { speakText(language === 'en' ? `Now playing for ${prize(targetPrize).toLowerCase()}` : `Continuamos para ${targetPrize.toLowerCase()}`); }
         }
     };
 
@@ -915,7 +918,7 @@ const App = () => {
     };
 
     const resetGame = () => {
-        if(confirm("¿Seguro que quieres salir y volver al inicio?")) {
+        if(confirm(t('¿Seguro que quieres salir y volver al inicio?'))) {
             if (isFiestaMode && partidaId) {
                 // Cierra la partida y devuelve la sala; si falla, la tarea de salas inactivas la recoge.
                 fetch(`/api/partidas/${partidaId}/finalizar`, {
@@ -929,7 +932,7 @@ const App = () => {
             setDrawnNumbers([]);
             setCurrentNumber(null);
             setHistory([]);
-            synth.cancel();
+            synth?.cancel();
             setFiestaPlayers([]); setIsFiestaMode(false); setPartidaId(null);
             setAppMode('LANDING');
         }
@@ -945,8 +948,8 @@ const App = () => {
         setManualCheckResult(null);
         setCardNotFound(false);
         setResultPopup(null);
-        synth.cancel();
-        speakText(type === 'LÍNEA' ? '¡Han cantado línea!' : '¡Han cantado bingo!');
+        synth?.cancel();
+        speakText(type === 'LÍNEA' ? t('¡Han cantado línea!') : t('¡Han cantado bingo!'));
     };
 
     const verifyCard = async () => {
@@ -997,7 +1000,7 @@ const App = () => {
         setResultPopup('FAIL');
         setResultMessage('¡Falsa Alarma!');
         playSoundEffect('FAIL');
-        speakText(`¡Cartón incorrecto! Continuamos para ${targetPrize.toLowerCase()}.`);
+        speakText(language === 'en' ? `Invalid card! Now playing for ${prize(targetPrize).toLowerCase()}.` : `¡Cartón incorrecto! Continuamos para ${targetPrize.toLowerCase()}.`);
 
         setTimeout(() => {
             setResultPopup(null);
@@ -1012,11 +1015,11 @@ const App = () => {
 
         if (checkType === 'LÍNEA') {
             setResultMessage('¡LÍNEA CORRECTA!');
-            speakText("¡Línea correcta! Seguimos para Bingo.");
+            speakText(t('¡Línea correcta! Seguimos para Bingo.'));
             setTargetPrize('BINGO');
         } else if (checkType === 'BINGO') {
             setResultMessage('¡BINGO CORRECTO!');
-            speakText("¡Bingo correcto! ¡Partida finalizada!");
+            speakText(t('¡Bingo correcto! ¡Partida finalizada!'));
         }
 
         setTimeout(() => {
@@ -1212,7 +1215,7 @@ const App = () => {
             const res = await fetch(`/api/reclamaciones/${reclamacionId}/${accion}`, { method: 'POST' });
             const data = await res.json();
             if (!data.exito) {
-                setHostToast({ msg: data.error || 'No se pudo procesar la reclamación', kind: 'error' });
+                setHostToast({ msg: t(data.error || 'No se pudo procesar la reclamación', 'Could not process the claim'), kind: 'error' });
                 setResolvingClaim(false);
                 return;
             }
@@ -1220,25 +1223,25 @@ const App = () => {
             if (accion === 'aprobar' && tipo === 'BINGO') {
                 confetti({ particleCount: 200, spread: 80, origin: { y: 0.6 }, disableForReducedMotion: true });
                 playSoundEffect('WIN');
-                speakText(`¡Bingo correcto! ${apodo} ha ganado. Partida finalizada.`);
+                speakText(language === 'en' ? `Bingo confirmed! ${apodo} wins. Game over.` : `¡Bingo correcto! ${apodo} ha ganado. Partida finalizada.`);
                 setFiestaWinner(prev => prev || { apodo, tipo: 'BINGO', premio: null });
             } else if (accion === 'aprobar') {
                 playSoundEffect('WIN');
-                speakText(`¡Línea correcta de ${apodo}! Seguimos para bingo.`);
+                speakText(language === 'en' ? `Line confirmed for ${apodo}! Now playing for bingo.` : `¡Línea correcta de ${apodo}! Seguimos para bingo.`);
                 setTargetPrize('BINGO');
-                setHostToast({ msg: `Línea de ${apodo} aprobada · seguimos para bingo`, kind: 'success' });
+                setHostToast({ msg: language === 'en' ? `Line confirmed for ${apodo} · now playing for bingo` : `Línea de ${apodo} aprobada · seguimos para bingo`, kind: 'success' });
                 setGameStatus('PLAYING');
             } else {
                 playSoundEffect('FAIL');
-                speakText(`Cartón incorrecto de ${apodo}. Seguimos jugando.`);
-                setHostToast({ msg: `Reclamación de ${apodo} rechazada · falsa alarma`, kind: 'error' });
+                speakText(language === 'en' ? `Invalid card for ${apodo}. Play continues.` : `Cartón incorrecto de ${apodo}. Seguimos jugando.`);
+                setHostToast({ msg: language === 'en' ? `Claim rejected for ${apodo} · false alarm` : `Reclamación de ${apodo} rechazada · falsa alarma`, kind: 'error' });
                 setGameStatus('PLAYING');
             }
 
             setFiestaClaim(null);
             lastClaimIdRef.current = null;
         } catch (e) {
-            setHostToast({ msg: 'Error de conexión al resolver la reclamación', kind: 'error' });
+            setHostToast({ msg: t('Error de conexión al resolver la reclamación'), kind: 'error' });
         }
         setResolvingClaim(false);
     };
@@ -1360,9 +1363,9 @@ const App = () => {
 
     if (appMode === 'LANDING') {
         return (
-            <div className="relative w-screen h-screen flex flex-col overflow-hidden">
+            <div className="start-screen">
                 <div className="aurora-bg"><div className="blob blob-1"></div><div className="blob blob-2"></div><div className="blob blob-3"></div></div>
-                <BetaBadge />
+                <language-picker /><BetaBadge />
                 <LandingPage onSelectMode={(mode) => setAppMode(mode === 'SOLO' ? 'SOLO' : 'HOST_LOBBY')} />
             </div>
         );
@@ -1442,36 +1445,36 @@ const App = () => {
     if (appMode === 'HOST_LOBBY') {
         if (isCreatingRoom || !roomCode) {
             return (
-                <div className="relative w-screen h-screen flex flex-col items-center justify-center overflow-hidden">
+                <div className="start-screen">
                     <div className="aurora-bg"><div className="blob blob-1"></div><div className="blob blob-2"></div><div className="blob blob-3"></div></div>
                     <BetaBadge />
-                    <div className="glass-panel p-12 rounded-3xl text-center animate-pulse">
+                    <div className="glass-panel my-auto p-6 md:p-12 rounded-3xl text-center animate-pulse">
                         <div className="w-16 h-16 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
-                        <h2 className="text-2xl font-bold text-white mb-2">Creando sala...</h2>
-                        <p className="text-white/50">Por favor espera un momento</p>
+                        <h2 className="text-2xl font-bold text-white mb-2">{t('Creando sala...')}</h2>
+                        <p className="text-white/50">{t('Por favor espera un momento')}</p>
                     </div>
                 </div>
             );
         }
 
         return (
-            <div className="relative w-screen h-screen flex flex-col p-4 md:p-8 items-center justify-center overflow-hidden">
+            <div className="start-screen">
                 <div className="aurora-bg"><div className="blob blob-1"></div><div className="blob blob-2"></div><div className="blob blob-3"></div></div>
-                <BetaBadge />
+                <language-picker /><BetaBadge />
 
-                <div className="glass-panel p-6 md:p-12 rounded-3xl w-full max-w-5xl text-center relative animate-enter">
-                    <button onClick={leaveLobby} className="absolute top-4 left-4 md:top-6 md:left-6 text-white/50 hover:text-white flex items-center gap-2">
-                        <Icons.RotateCcw className="w-4 h-4" /> Volver
+                <div className="lobby glass-panel my-auto rounded-3xl w-full max-w-5xl text-center relative animate-enter">
+                    <button onClick={leaveLobby} className="sm:absolute sm:top-4 sm:left-4 mb-2 text-white/50 hover:text-white flex items-center gap-2">
+                        <Icons.RotateCcw className="w-4 h-4" /> {t('Volver')}
                     </button>
 
-                    <h2 className="text-lg md:text-2xl font-bold text-pink-300 uppercase tracking-widest mb-2">Sala Privada</h2>
-                    <div className="text-4xl md:text-8xl font-black text-white tracking-tighter mb-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
+                    <h2 className="text-lg md:text-2xl font-bold text-pink-300 uppercase tracking-widest mb-2">{t('Sala Privada')}</h2>
+                    <div className="room-code font-black text-white tracking-tighter mb-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
                         {roomCode}
                     </div>
 
                     {roomPin && (
                         <div className="mb-4">
-                            <span className="text-white/50 text-sm uppercase tracking-wider">PIN de acceso: </span>
+                            <span className="text-white/50 text-sm uppercase tracking-wider">{t('PIN de acceso')}: </span>
                             <span className="font-mono text-2xl md:text-4xl font-black text-yellow-400 tracking-widest">{roomPin}</span>
                         </div>
                     )}
@@ -1481,32 +1484,32 @@ const App = () => {
                         className={`mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${urlCopied ? 'bg-green-500/20 text-green-300 border border-green-500/30' : 'bg-white/10 text-white/70 hover:bg-white/20 hover:text-white border border-white/10'}`}
                     >
                         {urlCopied ? <Icons.Check className="w-4 h-4" /> : <Icons.Copy className="w-4 h-4" />}
-                        {urlCopied ? 'Copiado!' : 'Copiar enlace para compartir'}
+                        {urlCopied ? t('Copiado!') : t('Copiar enlace para compartir')}
                     </button>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 mb-8 md:mb-12">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-8 mb-4">
                         <div className="flex flex-col items-center">
-                            <div className="bg-white p-3 md:p-4 rounded-2xl w-52 h-52 md:w-60 md:h-60 flex items-center justify-center shadow-2xl relative overflow-hidden">
+                            <div className="bg-white p-3 md:p-4 rounded-2xl aspect-square w-52 md:w-60 max-w-full flex items-center justify-center shadow-2xl relative overflow-hidden">
                                 {!qrReady && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white z-10">
                                         <div className="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
-                                        <span className="text-gray-500 text-sm font-medium">Generando QR...</span>
+                                        <span className="text-gray-500 text-sm font-medium">{t('Generando QR...')}</span>
                                     </div>
                                 )}
                                 <div ref={qrRef} className="w-full h-full flex items-center justify-center"></div>
                             </div>
-                            <p className="text-white/55 text-xs mt-3">Escanea para unirte</p>
+                            <p className="text-white/55 text-xs mt-3">{t('Escanea para unirte')}</p>
                         </div>
                         <div className="text-left">
-                            <h3 className="text-white/50 uppercase tracking-widest text-sm font-bold mb-4">Jugadores ({players.length})</h3>
+                            <h3 className="text-white/50 uppercase tracking-widest text-sm font-bold mb-4">{t('Jugadores')} ({players.length})</h3>
                             <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
                                 {players.map((p) => (
-                                    <div key={p} className="glass px-4 py-2 rounded-full flex items-center gap-2 animate-enter">
+                                    <div key={p} className="glass max-w-full wrap-anywhere px-4 py-2 rounded-full flex items-center gap-2 animate-enter">
                                         <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                                         {p}
                                     </div>
                                 ))}
-                                {players.length === 0 && <span className="text-white/55 italic">Esperando jugadores...</span>}
+                                {players.length === 0 && <span className="text-white/55 italic">{t('Esperando jugadores...')}</span>}
                             </div>
                         </div>
                     </div>
@@ -1514,17 +1517,17 @@ const App = () => {
                     <button
                         onClick={startFiestaGame}
                         disabled={players.length === 0 || isStartingGame}
-                        className={`bg-gradient-to-r from-[#8b5cf6] via-[#ec4899] to-[#22d3ee] px-8 md:px-12 py-4 md:py-6 rounded-2xl font-black text-xl md:text-2xl shadow-2xl transition-transform ${players.length === 0 || isStartingGame ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
+                        className={`bg-gradient-to-r from-[#8b5cf6] via-[#ec4899] to-[#22d3ee] px-4 sm:px-8 py-3 rounded-2xl font-black text-base sm:text-xl shadow-2xl transition-transform ${players.length === 0 || isStartingGame ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
                     >
                         {isStartingGame ? (
                             <span className="flex items-center gap-3">
                                 <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
-                                Iniciando...
+                                {t('Iniciando...')}
                             </span>
-                        ) : 'EMPEZAR PARTIDA'}
+                        ) : t('EMPEZAR PARTIDA')}
                     </button>
                     {players.length === 0 && (
-                        <p className="text-white/50 mt-4 text-sm">Espera a que se unan jugadores para comenzar</p>
+                        <p className="text-white/50 mt-4 text-sm">{t('Espera a que se unan jugadores para comenzar')}</p>
                     )}
                 </div>
             </div>
@@ -1542,90 +1545,91 @@ const App = () => {
 
     // GAME VIEW (Shared for SOLO and HOST GAME for now)
     return (
-        <div className="relative w-full h-full flex flex-col p-2 md:p-6 lg:p-8 overflow-hidden safe-area-inset">
+        <div className="game-screen relative flex flex-col h-full">
             <div className="aurora-bg"><div className="blob blob-1"></div><div className="blob blob-2"></div><div className="blob blob-3"></div></div>
-            <BetaBadge />
 
             {/* Navbar - Compact on mobile */}
-            <nav className="glass rounded-xl md:rounded-2xl p-2 md:p-4 flex justify-between items-center mb-2 md:mb-6 z-50 flex-shrink-0">
-                <div className="flex items-center gap-2 md:gap-6">
-                    <div className="flex items-center gap-2 md:gap-3">
+            <nav className="glass rounded-xl md:rounded-2xl p-1 md:p-3 flex justify-between items-center gap-2 z-50 shrink-0">
+                <div className="flex items-center min-w-0 gap-2 xl:gap-5">
+                    <div className="game-brand shrink-0 flex items-center gap-2 md:gap-3">
                         <BingoLogo className="w-8 h-8 md:w-12 md:h-12" />
                         <div className="hidden sm:block">
                             <h1 className="text-sm md:text-lg font-black leading-none tracking-tight">BINGOENCASA<span className="opacity-50 font-normal">.ES</span></h1>
                         </div>
                     </div>
+                    <BetaBadge />
                     {isFiestaMode && fiestaPlayers.length > 0 && (
-                        <div className="hidden md:flex items-center gap-2">
+                        <div className="hidden md:flex min-w-0 items-center gap-2">
                             <Icons.Users className="w-4 h-4 text-pink-300" />
-                            <div className="flex gap-1">
+                            <div className="flex items-center min-w-0 gap-1">
                                 {fiestaPlayers.slice(0, 4).map((p) => (
-                                    <span key={p} className="glass px-2 py-1 rounded-full text-xs flex items-center gap-1">
+                                    <span key={p} className="glass min-w-0 px-2 py-1 rounded-full text-xs flex items-center gap-1">
                                         <span className="w-1.5 h-1.5 bg-green-400 rounded-full"></span>
-                                        {p}
+                                        <span className="truncate" title={p}>{p}</span>
                                     </span>
                                 ))}
                                 {fiestaPlayers.length > 4 && <span className="text-white/50 text-xs">+{fiestaPlayers.length - 4}</span>}
                             </div>
                         </div>
                     )}
-                    <div className="hidden lg:block text-white/70">
+                    <div className="hidden xl:block shrink-0 text-white/70">
                         <ThraxCredit compact />
                     </div>
                 </div>
                 <div className="flex items-center gap-1 md:gap-3">
                     <StatusBadge status={gameStatus} />
+                    <language-picker />
                     <div className="flex gap-1 md:gap-2">
-                        <button onClick={() => setSpeechEnabled(!speechEnabled)} aria-label="Voz del bombo" aria-pressed={speechEnabled} className="p-2 md:p-2 rounded-full hover:bg-white/10 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center">{speechEnabled ? <Icons.Volume2 className="w-5 h-5" /> : <Icons.VolumeX className="w-5 h-5 text-white/50" />}</button>
-                        <button onClick={resetGame} className="p-2 md:p-2 rounded-full hover:bg-red-500/20 text-red-300 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center" title="Salir al menú" aria-label="Salir al menú"><Icons.RotateCcw className="w-5 h-5" /></button>
+                        <button onClick={() => setSpeechEnabled(!speechEnabled)} aria-label={t('Voz del bombo')} aria-pressed={speechEnabled} className="p-2 md:p-2 rounded-full hover:bg-white/10 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center">{speechEnabled ? <Icons.Volume2 className="w-5 h-5" /> : <Icons.VolumeX className="w-5 h-5 text-white/50" />}</button>
+                        <button onClick={resetGame} className="p-2 md:p-2 rounded-full hover:bg-red-500/20 text-red-300 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center" title={t('Salir al menú')} aria-label={t('Salir al menú')}><Icons.RotateCcw className="w-5 h-5" /></button>
                     </div>
                 </div>
             </nav>
 
             {/* Mobile Tab Navigation - Only visible on small screens */}
-            <div className="lg:hidden glass rounded-xl p-1 mb-2 flex gap-1 z-40 flex-shrink-0">
+            <div className="game-tabs lg:hidden glass rounded-xl p-1 flex gap-1 z-40 shrink-0">
                 <button
                     onClick={() => setMobileTab('controls')}
-                    className={`flex-1 py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all min-h-[48px] ${mobileTab === 'controls' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white hover:bg-white/5'}`}
+                    className={`flex-1 py-2 px-1 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all min-h-[48px] ${mobileTab === 'controls' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white hover:bg-white/5'}`}
                 >
-                    <Icons.Play className="w-5 h-5" /> Controles
+                    <Icons.Play className="w-5 h-5" /> {t('Controles')}
                 </button>
                 <button
                     onClick={() => setMobileTab('board')}
-                    className={`flex-1 py-3 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all min-h-[48px] ${mobileTab === 'board' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white hover:bg-white/5'}`}
+                    className={`flex-1 py-2 px-1 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all min-h-[48px] ${mobileTab === 'board' ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white hover:bg-white/5'}`}
                 >
-                    <TabIcons.Board className="w-5 h-5" /> Tablero
+                    <TabIcons.Board className="w-5 h-5" /> {t('Tablero')}
                 </button>
             </div>
 
-            <main className="flex-1 flex flex-col lg:flex-row gap-2 md:gap-6 relative z-10 pb-2 md:pb-4 overflow-hidden min-h-0">
+            <main className="flex-1 flex flex-col lg:flex-row gap-2 md:gap-4 relative z-10 min-h-0">
                 {/* Controls Panel - Hidden on mobile when board tab is active */}
-                <div className={`lg:w-[380px] xl:w-[420px] 2xl:w-[480px] flex flex-col gap-2 md:gap-4 overflow-hidden min-h-0 flex-shrink-0 ${mobileTab === 'board' ? 'hidden lg:flex' : 'flex'}`}>
+                <div className={`caller lg:w-[380px] xl:w-[420px] 2xl:w-[480px] flex-col gap-2 md:gap-4 overflow-y-auto min-h-0 h-full ${mobileTab === 'board' ? 'hidden lg:flex' : 'flex'}`}>
 
-                    {/* Main Display Stage - fixed 55% height */}
-                    <div className="glass-panel rounded-2xl md:rounded-3xl p-3 md:p-6 flex flex-col items-center justify-center relative h-[55%] flex-shrink-0 overflow-hidden transition-all">
+                    {/* La bola se adapta al espacio que dejan los controles */}
+                    <div className="draw-stage glass-panel rounded-2xl md:rounded-3xl flex flex-col items-center relative overflow-hidden">
 
                         {/* RESULTS POPUP OVERLAY */}
                         {resultPopup && (
-                            <div role="status" className="absolute inset-0 z-50 bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center animate-slide-up text-center p-8">
+                            <div role="status" className="draw-result absolute inset-0 z-50 bg-black/90 backdrop-blur-xl flex flex-col items-center animate-slide-up text-center p-3 overflow-y-auto">
                                 <div className={`text-6xl mb-6 ${resultPopup === 'WIN' ? 'animate-bounce' : 'animate-pulse'}`}>
                                     {resultPopup === 'WIN' ? '🏆' : '🚫'}
                                 </div>
                                 <h1 className={`text-4xl md:text-6xl font-black uppercase tracking-tighter mb-4 ${resultPopup === 'WIN' ? 'text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500' : 'text-red-500'}`}>
-                                    {resultMessage}
+                                    {t(resultMessage)}
                                 </h1>
-                                {resultPopup === 'FAIL' && <p className="text-white/50 text-xl">Continuamos jugando...</p>}
+                                {resultPopup === 'FAIL' && <p className="text-white/50 text-xl">{t('Continuamos jugando...')}</p>}
                             </div>
                         )}
 
                         {gameStatus === 'CHECKING' && !resultPopup ? (
-                            <div className="absolute inset-0 z-30 bg-black/90 backdrop-blur-xl flex flex-col animate-enter p-4 md:p-6 overflow-y-auto">
-                                <div className="flex items-center justify-between w-full mb-4 md:mb-6">
+                            <div className="check-card absolute inset-0 z-30 bg-black/90 backdrop-blur-xl flex flex-col animate-enter p-4 md:p-6 overflow-y-auto">
+                                <div className="flex flex-wrap gap-2 items-center justify-between w-full mb-4 md:mb-6">
                                     <div className="flex items-center gap-3">
                                         <div className={`p-2 md:p-3 rounded-xl ${checkType === 'BINGO' ? 'bg-yellow-500/20 text-yellow-300' : 'bg-cyan-500/20 text-cyan-300'}`}>
                                             {checkType === 'BINGO' ? <Icons.Trophy className="w-5 h-5 md:w-6 md:h-6" /> : <Icons.List className="w-5 h-5 md:w-6 md:h-6" />}
                                         </div>
-                                        <div><h2 className="text-lg md:text-xl font-bold uppercase tracking-tight">Verificar {checkType}</h2></div>
+                                        <div><h2 className="text-lg md:text-xl font-bold uppercase tracking-tight">{t('Verificar')} {prize(checkType)}</h2></div>
                                     </div>
                                     <div className="flex bg-white/5 rounded-lg p-1">
                                         <button onClick={() => setCheckMode('AUTO')} className={`px-2 py-1 md:px-3 md:py-1 text-[10px] md:text-xs font-bold rounded-md transition-all ${checkMode === 'AUTO' ? 'bg-indigo-500 text-white shadow-lg' : 'text-white/60 hover:text-white'}`}>Auto</button>
@@ -1636,17 +1640,17 @@ const App = () => {
                                 {checkMode === 'AUTO' ? (
                                     <div className="flex flex-col items-center w-full max-w-md mx-auto">
                                         <div className="flex gap-2 w-full mb-6">
-                                            <input type="number" aria-label="Número de cartón" placeholder="Nº Cartón (ej: 1234)" className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base md:text-lg font-mono focus:outline-none focus:border-indigo-500 transition-colors text-center placeholder:text-white/45" value={cardId} onChange={(e) => { setCardId(e.target.value); setCardNotFound(false); }} onKeyDown={(e) => e.key === 'Enter' && verifyCard()} />
-                                            <GlassButton onClick={verifyCard} disabled={!cardId || cardLoading} variant="primary" aria-label="Comprobar cartón">
+                                            <input type="number" aria-label={t('Número de cartón')} placeholder={t('Número de cartón')} className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base md:text-lg font-mono focus:outline-none focus:border-indigo-500 transition-colors text-center placeholder:text-white/45" value={cardId} onChange={(e) => { setCardId(e.target.value); setCardNotFound(false); }} onKeyDown={(e) => e.key === 'Enter' && verifyCard()} />
+                                            <GlassButton onClick={verifyCard} disabled={!cardId || cardLoading} variant="primary" aria-label={t('Comprobar cartón')}>
                                                 {cardLoading ? <span className="animate-spin">⏳</span> : <Icons.Search className="w-5 h-5" />}
                                             </GlassButton>
                                         </div>
                                         {cardNotFound && (
                                             <div className="w-full p-4 rounded-xl bg-red-500/20 border border-red-500/30 text-red-300 text-center mb-6 animate-enter">
                                                 <div className="flex items-center justify-center gap-2 font-bold text-lg mb-1">
-                                                    <Icons.X className="w-6 h-6" /> ¡Cartón No Existe!
+                                                    <Icons.X className="w-6 h-6" /> {t('¡Cartón No Existe!')}
                                                 </div>
-                                                <p className="text-sm text-red-300/70">El cartón #{cardId} no está registrado en el sistema.</p>
+                                                <p className="text-sm text-red-300/70">{language === 'en' ? `Card #${cardId} is not registered.` : `El cartón #${cardId} no está registrado en el sistema.`}</p>
                                             </div>
                                         )}
                                         {generatedCard && (
@@ -1667,11 +1671,11 @@ const App = () => {
                                                 </div>
                                                 <div className="text-center">
                                                     {isBingo(generatedCard.grid) ? (
-                                                        <div className="text-green-400 font-bold text-lg animate-pulse">¡BINGO CORRECTO! 🎉</div>
+                                                        <div className="text-green-400 font-bold text-lg animate-pulse">{t('¡BINGO CORRECTO!')} 🎉</div>
                                                     ) : generatedCard.grid.some(r => getRowStatus(r) === 'COMPLETE') ? (
-                                                        <div className="text-cyan-400 font-bold text-lg">¡LÍNEA CORRECTA! ✅</div>
+                                                        <div className="text-cyan-400 font-bold text-lg">{t('¡LÍNEA CORRECTA!')} ✅</div>
                                                     ) : (
-                                                        <div className="text-white/50 text-xs">Faltan números</div>
+                                                        <div className="text-white/50 text-xs">{t('Faltan números')}</div>
                                                     )}
                                                 </div>
                                             </div>
@@ -1679,34 +1683,34 @@ const App = () => {
                                     </div>
                                 ) : (
                                     <div className="flex flex-col items-center w-full max-w-md mx-auto">
-                                        <p className="text-white/60 text-xs md:text-sm mb-4 text-center">Introduce los números.</p>
+                                        <p className="text-white/60 text-xs md:text-sm mb-4 text-center">{t('Introduce los números.')}</p>
                                         <div className="flex gap-2 w-full mb-6">
-                                            <input type="number" aria-label="Número a comprobar" placeholder="Número..." className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base md:text-lg font-mono focus:outline-none focus:border-pink-500 transition-colors text-center placeholder:text-white/45" value={manualNum} onChange={(e) => { setManualNum(e.target.value); setManualCheckResult(null); }} onKeyDown={(e) => e.key === 'Enter' && checkManualNumber()} />
-                                            <GlassButton onClick={checkManualNumber} disabled={!manualNum} variant="primary" aria-label="Comprobar número"><Icons.Check className="w-5 h-5" /></GlassButton>
+                                            <input type="number" aria-label={t('Número a comprobar')} placeholder={t('Número...')} className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base md:text-lg font-mono focus:outline-none focus:border-pink-500 transition-colors text-center placeholder:text-white/45" value={manualNum} onChange={(e) => { setManualNum(e.target.value); setManualCheckResult(null); }} onKeyDown={(e) => e.key === 'Enter' && checkManualNumber()} />
+                                            <GlassButton onClick={checkManualNumber} disabled={!manualNum} variant="primary" aria-label={t('Comprobar número')}><Icons.Check className="w-5 h-5" /></GlassButton>
                                         </div>
-                                        {manualCheckResult && (<div className={`w-full p-4 rounded-xl flex items-center justify-center gap-3 mb-6 font-bold text-lg ${manualCheckResult === 'FOUND' ? 'bg-green-500/20 text-green-300 border border-green-500/30' : 'bg-red-500/20 text-red-300 border border-red-500/30'}`}>{manualCheckResult === 'FOUND' ? (<><Icons.Check className="w-6 h-6" /> ¡SÍ!</>) : (<><Icons.X className="w-6 h-6" /> ¡NO!</>)}</div>)}
+                                        {manualCheckResult && (<div className={`w-full p-4 rounded-xl flex items-center justify-center gap-3 mb-6 font-bold text-lg ${manualCheckResult === 'FOUND' ? 'bg-green-500/20 text-green-300 border border-green-500/30' : 'bg-red-500/20 text-red-300 border border-red-500/30'}`}>{manualCheckResult === 'FOUND' ? (<><Icons.Check className="w-6 h-6" /> {t('¡SÍ!')}</>) : (<><Icons.X className="w-6 h-6" /> {t('¡NO!')}</>)}</div>)}
                                     </div>
                                 )}
                                 <div className="mt-auto flex gap-3 w-full">
-                                    <GlassButton variant="danger" className="flex-1 text-sm md:text-base" onClick={resumeFromCheck}>Falsa Alarma</GlassButton>
-                                    <GlassButton variant="success" className="flex-1 text-sm md:text-base" onClick={confirmCheck}>Confirmar</GlassButton>
+                                    <GlassButton variant="danger" className="flex-1 text-sm md:text-base" onClick={resumeFromCheck}>{t('Falsa Alarma')}</GlassButton>
+                                    <GlassButton variant="success" className="flex-1 text-sm md:text-base" onClick={confirmCheck}>{t('Confirmar')}</GlassButton>
                                 </div>
                             </div>
                         ) : (
                             <>
-                                <div className="absolute top-2 left-3 right-3 sm:top-3 sm:left-4 sm:right-4 md:top-4 md:left-6 md:right-6 flex justify-between text-[9px] sm:text-[10px] md:text-xs font-medium uppercase tracking-widest text-white/55">
-                                    <span>Última bola</span><span>{drawnNumbers.length} / 90</span>
+                                <div className="w-full flex justify-between text-[9px] sm:text-[10px] md:text-xs font-medium uppercase tracking-widest text-white/55">
+                                    <span>{t('Última bola')}</span><span>{drawnNumbers.length} / 90</span>
                                 </div>
-                                <div className="relative z-10 flex flex-col items-center justify-center flex-1 py-2 sm:py-3 md:py-4">
+                                <div className="draw-current relative z-10 flex flex-col items-center justify-center flex-1 w-full">
                                     {/* Lo que oye un lector de pantalla cuando sale una bola. */}
-                                    <p className="sr-only" aria-live="polite">{currentNumber ? `Bola ${currentNumber}` : ''}</p>
+                                    <p className="sr-only" aria-live="polite">{currentNumber ? `${t('Bola')} ${currentNumber}` : ''}</p>
                                     {currentNumber ? (
                                         <div className="flex flex-col items-center gap-1 sm:gap-1.5 md:gap-2">
                                             <div className="drop-shadow-2xl filter transform transition-transform duration-300">
-                                                <Ball3D number={currentNumber} size="xl" animate={true} />
+                                                <Ball3D number={currentNumber} animate />
                                             </div>
                                             <div className="text-center min-h-[16px] sm:min-h-[18px] md:min-h-[22px]">
-                                                {NICKNAMES[currentNumber] && <p className="text-[10px] sm:text-xs md:text-sm lg:text-base text-pink-300 font-medium animate-pulse-slow">"{NICKNAMES[currentNumber]}"</p>}
+                                                {NICKNAMES[currentNumber] && <p className="text-[10px] sm:text-xs md:text-sm lg:text-base text-pink-300 font-medium animate-pulse-slow">"{t(NICKNAMES[currentNumber])}"</p>}
                                             </div>
                                         </div>
                                     ) : (
@@ -1714,47 +1718,47 @@ const App = () => {
                                             <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full border-2 border-dashed border-white/30 animate-spin-slow mx-auto mb-1 sm:mb-2 md:mb-3 flex items-center justify-center">
                                                 <Icons.Play className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 ml-1" />
                                             </div>
-                                            <p className="text-[10px] sm:text-xs md:text-sm font-light">Esperando sorteo...</p>
+                                            <p className="text-[10px] sm:text-xs md:text-sm font-light">{t('Esperando sorteo...')}</p>
                                         </div>
                                     )}
                                 </div>
-                                <div className="flex justify-center gap-1 sm:gap-2 md:gap-3 px-2 sm:px-4 md:px-6 pb-3 sm:pb-4 md:pb-6 flex-shrink-0">
-                                    {history.slice(1).map((n) => (<div key={n} className="opacity-60 transform transition-all hover:scale-110 hover:opacity-100"><Ball3D number={n} size="sm" /></div>))}
+                                <div className="draw-history flex justify-center gap-2 shrink-0">
+                                    {history.slice(1).map((n) => (<div key={n} className="opacity-60 transform transition-all hover:scale-110 hover:opacity-100"><Ball3D number={n} /></div>))}
                                 </div>
                             </>
                         )}
                     </div>
 
                     {/* Control Panel - grows to fill remaining space */}
-                    <div className="glass rounded-2xl md:rounded-3xl p-5 md:p-6 flex-1 flex flex-col">
+                    <div className="game-controls glass rounded-2xl md:rounded-3xl shrink-0 flex flex-col">
                         {/* Header row with title, inputs, and icons */}
                         <div className="flex flex-wrap items-center gap-3 mb-4">
-                            <div className="text-xs md:text-sm font-semibold uppercase tracking-wider text-white/60">Control de Sala</div>
+                            <div className="text-xs md:text-sm font-semibold uppercase tracking-wider text-white/60">{t('Control de Sala')}</div>
                             <div className="flex items-center gap-2 text-xs font-mono bg-black/20 px-2.5 py-1 rounded ml-auto"><span>{Math.round(speed/1000)}s</span><span className={`w-2 h-2 rounded-full ${speed < 2500 ? 'bg-pink-500' : 'bg-green-500'}`}></span></div>
                             {!isFiestaMode && (
-                                <div className="flex items-center gap-3 flex-wrap">
+                                <div className="game-options relative w-full flex items-center gap-2 flex-wrap">
                                     <div className="flex items-center gap-1.5">
-                                        <label className="text-[10px] text-white/50">Cartones</label>
-                                        <input type="number" min="0" value={cardCount} onChange={(e) => setCardCount(Math.max(0, parseInt(e.target.value) || 0))} className="w-14 bg-white/5 border border-white/10 rounded px-2 py-1 text-sm focus:outline-none focus:border-pink-500" />
+                                        <label className="text-[10px] text-white/50">{t('Cartones')}</label>
+                                        <input aria-label={t('Cartones')} type="number" min="0" value={cardCount} onChange={(e) => setCardCount(Math.max(0, parseInt(e.target.value) || 0))} className="w-14 bg-white/5 border border-white/10 rounded px-2 py-1 text-sm focus:outline-none focus:border-pink-500" />
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <label className="text-[10px] text-white/50">Precio</label>
-                                        <input type="number" min="0" step="0.5" value={cardPrice} onChange={(e) => setCardPrice(Math.max(0, parseFloat(e.target.value) || 0))} className="w-14 bg-white/5 border border-white/10 rounded px-2 py-1 text-sm focus:outline-none focus:border-pink-500" />
+                                        <label className="text-[10px] text-white/50">{t('Precio')}</label>
+                                        <input aria-label={t('Precio')} type="number" min="0" step="0.5" value={cardPrice} onChange={(e) => setCardPrice(Math.max(0, parseFloat(e.target.value) || 0))} className="w-14 bg-white/5 border border-white/10 rounded px-2 py-1 text-sm focus:outline-none focus:border-pink-500" />
                                     </div>
-                                    <div className="relative">
-                                        <button onClick={() => { setShowSpeedPopup(!showSpeedPopup); setShowVoicePopup(false); }} className="w-8 h-8 flex items-center justify-center bg-white/5 hover:bg-white/10 rounded-lg transition" title="Velocidad" aria-label="Velocidad del sorteo" aria-haspopup="true" aria-expanded={showSpeedPopup}>
+                                    <div className="ml-auto">
+                                        <button onClick={() => { setShowSpeedPopup(!showSpeedPopup); setShowVoicePopup(false); }} className="w-10 h-10 flex items-center justify-center bg-white/5 hover:bg-white/10 rounded-lg transition" title={t('Velocidad')} aria-label={t('Velocidad del sorteo')} aria-haspopup="true" aria-expanded={showSpeedPopup}>
                                             <Icons.Gauge className="w-5 h-5 text-white/60" />
                                         </button>
                                         {showSpeedPopup && (
                                             <div className="absolute top-full right-0 mt-1 w-40 bg-slate-900 border border-white/10 rounded-lg p-3 shadow-xl z-50">
                                                 <div className="text-[10px] text-white/50 mb-2 text-center">{getSpeedLabel(speed)}</div>
-                                                <input type="range" aria-label="Segundos entre bolas" min="1500" max="6000" step="500" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="w-full accent-white h-2" />
+                                                <input type="range" aria-label={t('Segundos entre bolas')} min="1500" max="6000" step="500" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="w-full accent-white h-2" />
                                             </div>
                                         )}
                                     </div>
                                     {voices.length > 0 && (
-                                        <div className="relative">
-                                            <button onClick={() => { setShowVoicePopup(!showVoicePopup); setShowSpeedPopup(false); }} className="w-8 h-8 flex items-center justify-center bg-white/5 hover:bg-white/10 rounded-lg transition" title="Voz" aria-label="Elegir voz" aria-haspopup="true" aria-expanded={showVoicePopup}>
+                                        <div>
+                                            <button onClick={() => { setShowVoicePopup(!showVoicePopup); setShowSpeedPopup(false); }} className="w-10 h-10 flex items-center justify-center bg-white/5 hover:bg-white/10 rounded-lg transition" title={t('Voz')} aria-label={t('Elegir voz')} aria-haspopup="true" aria-expanded={showVoicePopup}>
                                                 <Icons.Mic className="w-5 h-5 text-white/60" />
                                             </button>
                                             {showVoicePopup && (
@@ -1775,46 +1779,46 @@ const App = () => {
                             <div className="flex gap-2">
                                 <GlassButton onClick={togglePlayPause} active={gameStatus === 'PLAYING'} disabled={drawnNumbers.length >= 90 || gameStatus === 'CHECKING'} className="flex-1 min-h-[44px] md:min-h-[48px] text-sm md:text-base">
                                     {gameStatus === 'PLAYING' ? <Icons.Pause className="w-5 h-5" /> : <Icons.Play className="w-5 h-5" />}
-                                    {gameStatus === 'PLAYING' ? 'PAUSAR' : drawnNumbers.length > 0 ? 'CONTINUAR' : 'EMPEZAR'}
+                                    {gameStatus === 'PLAYING' ? t('PAUSAR') : drawnNumbers.length > 0 ? t('CONTINUAR') : t('EMPEZAR')}
                                 </GlassButton>
                                 {hasSavedGame && !isFiestaMode && (
-                                    <GlassButton onClick={clearSavedGame} className="min-h-[44px] md:min-h-[48px] px-3" title="Nueva Partida" aria-label="Nueva partida">
+                                    <GlassButton onClick={clearSavedGame} className="min-h-[44px] md:min-h-[48px] px-3" title={t('Nueva Partida')} aria-label={t('Nueva partida')}>
                                         <Icons.RotateCcw className="w-4 h-4" />
                                     </GlassButton>
                                 )}
                             </div>
                             {!isFiestaMode && (
-                                <div className={`text-[10px] text-center text-green-400/70 -mt-1 ${hasSavedGame && gameStatus === 'STOPPED' ? 'visible' : 'invisible'}`}>
-                                    Guardada ({drawnNumbers.length} bolas)
+                                <div className={`text-[10px] text-center text-green-400/70 -mt-1 ${hasSavedGame && gameStatus === 'STOPPED' ? 'visible' : 'hidden'}`}>
+                                    {t('Guardada')} ({drawnNumbers.length} {t('bolas')})
                                 </div>
                             )}
                             {isFiestaMode ? (
                                 <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-white/5 text-white/50 text-xs text-center">
                                     <Icons.Users className="w-4 h-4 flex-shrink-0" />
-                                    <span>Los jugadores cantan línea y bingo desde su móvil. Tú las verificas aquí.</span>
+                                    <span>{t('Los jugadores cantan línea y bingo desde su móvil. Tú las verificas aquí.')}</span>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 gap-2">
-                                    <GlassButton variant="line" onClick={() => handleCheck('LÍNEA')} disabled={gameStatus === 'CHECKING' || drawnNumbers.length === 0} className="min-h-[44px] md:min-h-[48px] text-sm md:text-base tracking-tight"><Icons.List className="w-5 h-5" /><span>¡LÍNEA!</span></GlassButton>
-                                    <GlassButton variant="bingo" onClick={() => handleCheck('BINGO')} disabled={gameStatus === 'CHECKING' || drawnNumbers.length === 0} className="min-h-[44px] md:min-h-[48px] text-sm md:text-base tracking-tight"><Icons.Trophy className="w-5 h-5" /><span>¡BINGO!</span></GlassButton>
+                                    <GlassButton variant="line" onClick={() => handleCheck('LÍNEA')} disabled={gameStatus === 'CHECKING' || drawnNumbers.length === 0} className="min-h-[44px] md:min-h-[48px] text-sm md:text-base tracking-tight"><Icons.List className="w-5 h-5" /><span>{t('¡LÍNEA!')}</span></GlassButton>
+                                    <GlassButton variant="bingo" onClick={() => handleCheck('BINGO')} disabled={gameStatus === 'CHECKING' || drawnNumbers.length === 0} className="min-h-[44px] md:min-h-[48px] text-sm md:text-base tracking-tight"><Icons.Trophy className="w-5 h-5" /><span>{t('¡BINGO!')}</span></GlassButton>
                                 </div>
                             )}
                             {!isFiestaMode && (
                                 <div className="bg-black/20 rounded-lg p-2">
                                     <div className="flex items-center gap-2">
                                         <span className="text-[10px] text-cyan-400 font-bold w-8">{lineaPercent}%</span>
-                                        <input type="range" min="0" max="100" value={lineaPercent} onChange={(e) => { const v = parseInt(e.target.value); setLineaPercent(v); setBingoPercent(100 - v); }} className="flex-1 h-2 accent-cyan-400" style={{background: `linear-gradient(to right, #22d3ee ${lineaPercent}%, #eab308 ${lineaPercent}%)`}} />
+                                        <input type="range" min="0" max="100" value={lineaPercent} onChange={(e) => { const v = parseInt(e.target.value); setLineaPercent(v); setBingoPercent(100 - v); }} aria-label={t('Porcentaje para línea')} className="flex-1 h-2 accent-cyan-400" style={{background: `linear-gradient(to right, #22d3ee ${lineaPercent}%, #eab308 ${lineaPercent}%)`}} />
                                         <span className="text-[10px] text-yellow-400 font-bold w-8 text-right">{bingoPercent}%</span>
                                     </div>
                                     <div className="flex justify-between text-[9px] text-white/55 mt-0.5">
-                                        <span>Línea</span>
+                                        <span>{t('Línea')}</span>
                                         <span>Bingo</span>
                                     </div>
                                     {totalPot > 0 && (
                                         <div className="grid grid-cols-3 gap-1 text-center text-[10px] pt-1.5 mt-1.5 border-t border-white/10">
-                                            <div><span className="text-cyan-400 font-bold">{lineaPrize.toFixed(1)}</span> <span className="text-white/55">Línea</span></div>
+                                            <div><span className="text-cyan-400 font-bold">{lineaPrize.toFixed(1)}</span> <span className="text-white/55">{t('Línea')}</span></div>
                                             <div><span className="text-yellow-400 font-bold">{bingoPrize.toFixed(1)}</span> <span className="text-white/55">Bingo</span></div>
-                                            <div><span className="text-green-400 font-bold">{totalPot.toFixed(1)}</span> <span className="text-white/55">Bote</span></div>
+                                            <div><span className="text-green-400 font-bold">{totalPot.toFixed(1)}</span> <span className="text-white/55">{t('Bote')}</span></div>
                                         </div>
                                     )}
                                 </div>
@@ -1824,14 +1828,14 @@ const App = () => {
                 </div>
 
                 {/* Right Board - Hidden on mobile when controls tab is active */}
-                <div className={`lg:flex-[1.5] glass-panel rounded-2xl md:rounded-3xl p-3 md:p-6 flex flex-col overflow-hidden min-h-0 ${mobileTab === 'controls' ? 'hidden lg:flex' : 'flex flex-1'}`}>
+                <div className={`board-panel lg:flex-[1.5] glass-panel rounded-2xl md:rounded-3xl p-3 md:p-6 flex-col overflow-y-auto min-w-0 min-h-0 ${mobileTab === 'controls' ? 'hidden lg:flex' : 'flex flex-1'}`}>
                     <div className="flex justify-between items-center mb-2 md:mb-4 flex-shrink-0">
-                        <h3 className="text-xs md:text-base font-semibold tracking-tight">Tablero</h3>
+                        <h3 className="text-xs md:text-base font-semibold tracking-tight">{t('Tablero')}</h3>
                         <div className="text-[10px] md:text-xs text-white/50 font-mono">{drawnNumbers.length}/90</div>
                     </div>
                     {/* Grid container - aspect ratio wrapper for perfect squares */}
-                    <div className="flex-1 min-h-0 flex items-center justify-center">
-                        <div className="w-full max-h-full" style={{ aspectRatio: '10 / 9' }}>
+                    <div className="board-space flex-1 flex items-center justify-center">
+                        <div className="board-grid w-full max-h-full aspect-[10/9]">
                             <div className="grid grid-cols-10 grid-rows-9 gap-[2px] md:gap-1 w-full h-full">
                                 {numbers.map((num) => {
                                     const isDrawn = drawnNumbers.includes(num);
@@ -1842,14 +1846,13 @@ const App = () => {
                                                 className={`
                                                     flex items-center justify-center rounded-full
                                                     font-bold transition-colors duration-200
-                                                    text-[10px] sm:text-xs md:text-sm lg:text-base
+                                                    board-number
                                                     ${isCurrent
                                                         ? 'bg-[#ef4444] text-white shadow-lg'
                                                         : isDrawn
                                                             ? 'bg-white text-black'
                                                             : 'text-white/50'}
                                                 `}
-                                                style={{ height: '75%', aspectRatio: '1 / 1' }}
                                             >
                                                 {num}
                                             </div>
@@ -1867,12 +1870,12 @@ const App = () => {
 
             {/* F2 — Modal de reclamación entrante (anfitrión verifica) */}
             {isFiestaMode && fiestaClaim && !fiestaWinner && (
-                <div className="absolute inset-0 z-[60] flex items-center justify-center p-4" style={{ background: 'rgba(5,6,9,0.82)', backdropFilter: 'blur(8px)' }}>
+                <div className="game-overlay absolute inset-0 z-[60] flex items-center justify-center" style={{ background: 'rgba(5,6,9,0.82)', backdropFilter: 'blur(8px)' }}>
                     <div role="alertdialog" aria-modal="true" aria-labelledby="claim-title" className="w-full max-w-md rounded-[22px] p-5 md:p-6 animate-enter" style={{ background: '#13141b', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 18px 50px rgba(0,0,0,0.45)' }}>
                         <div className="flex items-center justify-between mb-4">
-                            <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full" style={{ background: 'rgba(242,93,107,0.16)', color: '#ff9aa6', border: '1px solid rgba(242,93,107,0.4)' }}>● Partida en pausa</span>
+                            <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full" style={{ background: 'rgba(242,93,107,0.16)', color: '#ff9aa6', border: '1px solid rgba(242,93,107,0.4)' }}>{t('● Partida en pausa')}</span>
                             <span className="text-[10px] font-semibold" style={{ color: fiestaClaim.sugerenciaValida ? '#3ed993' : '#ff9aa6' }}>
-                                {fiestaClaim.sugerenciaValida ? 'Sugerencia: válida' : 'Sugerencia: revisar'}
+                                {fiestaClaim.sugerenciaValida ? t('Sugerencia: válida') : t('Sugerencia: revisar')}
                             </span>
                         </div>
 
@@ -1883,7 +1886,7 @@ const App = () => {
                             <div className="min-w-0">
                                 <p id="claim-title" className="font-bold text-white truncate">{fiestaClaim.apodo}</p>
                                 <p className="text-sm font-bold" style={{ color: fiestaClaim.tipo === 'BINGO' ? '#ffce4d' : '#2fd4e3' }}>
-                                    canta ¡{fiestaClaim.tipo}!
+                                    {language === 'en' ? 'claims ' : 'canta ¡'}{prize(fiestaClaim.tipo)}!
                                 </p>
                             </div>
                         </div>
@@ -1916,10 +1919,10 @@ const App = () => {
 
                         <div className="flex gap-3">
                             <button autoFocus onClick={() => resolveClaim('rechazar')} disabled={resolvingClaim} className="flex-1 rounded-[13px] py-3.5 font-bold transition-colors disabled:opacity-50" style={{ background: 'rgba(242,93,107,0.16)', color: '#ff9aa6', border: '1px solid rgba(242,93,107,0.4)' }}>
-                                ✗ Rechazar
+                                {t('✗ Rechazar')}
                             </button>
                             <button onClick={() => resolveClaim('aprobar')} disabled={resolvingClaim} className="flex-1 rounded-[13px] py-3.5 font-bold transition-colors disabled:opacity-50" style={{ background: 'rgba(62,217,147,0.16)', color: '#8af0c0', border: '1px solid rgba(62,217,147,0.4)' }}>
-                                ✓ Aprobar y anunciar
+                                {t('✓ Aprobar y anunciar')}
                             </button>
                         </div>
                     </div>
@@ -1928,24 +1931,24 @@ const App = () => {
 
             {/* F2 — Overlay de ganador */}
             {isFiestaMode && fiestaWinner && (
-                <div role="dialog" aria-modal="true" aria-label={`${fiestaWinner.apodo} gana la partida`} className="absolute inset-0 z-[70] flex flex-col items-center justify-center text-center p-6" style={{ background: 'rgba(5,6,9,0.92)', backdropFilter: 'blur(10px)' }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.3em] mb-6" style={{ color: 'rgba(255,255,255,0.5)' }}>Partida finalizada</p>
+                <div role="dialog" aria-modal="true" aria-label={`${fiestaWinner.apodo} ${t('gana la partida')}`} className="game-overlay absolute inset-0 z-[70] flex flex-col items-center justify-center text-center" style={{ background: 'rgba(5,6,9,0.92)', backdropFilter: 'blur(10px)' }}>
+                    <p className="text-xs font-bold uppercase tracking-[0.3em] mb-6" style={{ color: 'rgba(255,255,255,0.5)' }}>{t('Partida finalizada')}</p>
                     <div className="text-6xl mb-4">🏆</div>
                     <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-2">
-                        <span style={{ color: '#fff' }}>{fiestaWinner.apodo}</span> <span style={{ color: 'rgba(255,255,255,0.5)' }}>gana</span>
+                        <span style={{ color: '#fff' }}>{fiestaWinner.apodo}</span> <span style={{ color: 'rgba(255,255,255,0.5)' }}>{t('gana')}</span>
                     </h1>
                     <p className="text-lg font-bold mb-1" style={{ color: '#ffce4d' }}>
-                        BINGO{fiestaWinner.premio > 0 ? ` · ${Number(fiestaWinner.premio).toFixed(0)} puntos` : ''}
+                        BINGO{fiestaWinner.premio > 0 ? ` · ${Number(fiestaWinner.premio).toFixed(0)} ${t('puntos')}` : ''}
                     </p>
                     <button autoFocus onClick={nuevaPartidaTrasGanador} className="mt-8 rounded-[14px] px-8 py-3.5 font-bold" style={{ background: 'linear-gradient(135deg,#8b5cf6,#ec4899 55%,#22d3ee)', color: '#fff' }}>
-                        Nueva partida
+                        {t('Nueva partida')}
                     </button>
                 </div>
             )}
 
             {/* F2 — Toast efímero del anfitrión */}
             {isFiestaMode && hostToast && (
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-[14px] font-semibold text-sm animate-slide-up" style={{
+                <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] wrap-anywhere w-max max-w-[90%] text-center left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-[14px] font-semibold text-sm animate-slide-up" style={{
                     background: hostToast.kind === 'success' ? 'rgba(62,217,147,0.16)' : 'rgba(242,93,107,0.16)',
                     color: hostToast.kind === 'success' ? '#8af0c0' : '#ff9aa6',
                     border: `1px solid ${hostToast.kind === 'success' ? 'rgba(62,217,147,0.4)' : 'rgba(242,93,107,0.4)'}`,

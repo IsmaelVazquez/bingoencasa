@@ -34,7 +34,7 @@ async function nativeKeepAwake(_on) {
 }
 
 export async function initNative() {
-    // Expuesto para el script inline de la página del jugador (Twig).
+    // Expuesto para el módulo del jugador.
     window.bingoNative = { haptic: nativeHaptic, keepAwake: nativeKeepAwake, isNative };
 
     if (!isNative()) return;

@@ -3,19 +3,19 @@
 {% block title %}Unirse a Sala - Modo Fiesta{% endblock %}
 
 {% block body %}
-<div class="flex-1 flex flex-col items-center justify-center p-6">
-    <div class="glass rounded-3xl p-8 w-full max-w-md">
-        <h1 class="text-3xl font-bold text-center mb-8">Unirse a Sala</h1>
+<div class="flex-1 flex flex-col items-center justify-center p-3 sm:p-6">
+    <div class="glass rounded-3xl p-4 sm:p-8 w-full max-w-md">
+        <h1 class="text-3xl font-bold text-center mb-8" data-i18n>Unirse a Sala</h1>
         
         {% if error %}
-        <div class="bg-red-500/20 border border-red-500/30 rounded-xl p-4 mb-6 text-center text-red-200">
+        <div data-i18n="Could not join this room." class="bg-red-500/20 border border-red-500/30 rounded-xl p-4 mb-6 text-center text-red-200">
             {{ error }}
         </div>
         {% endif %}
         
         <form method="POST" class="space-y-6">
             <div>
-                <label for="codigo" class="block text-sm font-medium text-white/70 mb-2">Código de Sala</label>
+                <label for="codigo" class="block text-sm font-medium text-white/70 mb-2" data-i18n>Código de Sala</label>
                 <input 
                     type="text" 
                     id="codigo" 
@@ -28,7 +28,7 @@
             </div>
             
             <div>
-                <label for="pin" class="block text-sm font-medium text-white/70 mb-2">PIN (4 dígitos)</label>
+                <label for="pin" class="block text-sm font-medium text-white/70 mb-2" data-i18n>PIN (4 dígitos)</label>
                 <input 
                     type="text" 
                     id="pin" 
@@ -44,7 +44,7 @@
             </div>
             
             <div>
-                <label for="apodo" class="block text-sm font-medium text-white/70 mb-2">Tu Apodo</label>
+                <label for="apodo" class="block text-sm font-medium text-white/70 mb-2" data-i18n>Tu Apodo</label>
                 <input 
                     type="text" 
                     id="apodo" 
@@ -56,12 +56,12 @@
                 >
             </div>
             
-            <button type="submit" class="w-full glass-button rounded-xl py-4 text-lg font-bold bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border-cyan-500/30 hover:border-cyan-400">
+            <button type="submit" class="w-full glass-button rounded-xl py-4 text-lg font-bold bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border-cyan-500/30 hover:border-cyan-400" data-i18n>
                 Unirse
             </button>
         </form>
         
-        <a href="/" class="block text-center mt-6 text-white/55 hover:text-white transition-colors text-sm">
+        <a href="/" class="block text-center mt-6 text-white/55 hover:text-white transition-colors text-sm" data-i18n>
             ← Volver al inicio
         </a>
     </div>

@@ -1,277 +1,100 @@
-# BingoEnCasa
+# BingoEnCasa.es
 
-Aplicacion web para jugar Bingo online con dos modos de juego: Modo Bombo (Clasico) y Modo Fiesta (Online).
+Play 90-ball bingo with paper cards or invite friends to play on their phones. One browser runs the draw. Open it on a laptop, a TV or a shared screen.
 
-## Stack Tecnologico
+| Mode | How to play |
+| --- | --- |
+| **Classic** | Print numbered cards from the home page or use your own. Start the caller, adjust the pace and check a line or bingo by card number or by hand. |
+| **Party** | Create a private room and share the QR code or invitation link. Players join with a nickname. Their cards update as numbers are drawn. Players tap twice to claim a prize and the host reviews the claim. |
 
-- **Backend**: Symfony 8.1 (PHP 8.5)
-- **Frontend**: React 19, Vite, Tailwind CSS 4
-- **Base de Datos**: PostgreSQL 18
-- **Assets**: Vite con vite-plugin-symfony
+The app follows the first English or Spanish entry in the browser's language preferences. It defaults to Spanish if neither is listed. Use the **ES / EN** menu to save a choice in this browser or select **Automatic** to follow the browser again. Switching languages keeps the current game open. The caller uses speech synthesis when the browser supports it. Available voices depend on the device.
 
-## Estructura del Proyecto
+## Run locally
 
-```
-bingoencasa/
-├── assets/              # Assets frontend (React, CSS, Stimulus)
-│   ├── controllers/     # Controladores Stimulus
-│   ├── react/           # Componentes React
-│   └── styles/          # Estilos CSS/Tailwind
-├── bin/                 # Consola Symfony
-├── config/              # Configuracion Symfony
-├── docker/              # Configuracion Docker
-│   ├── nginx/           # Config Nginx
-│   └── php/             # Dockerfile PHP
-├── migrations/          # Migraciones Doctrine
-├── public/              # Web root
-├── src/                 # Codigo PHP
-│   ├── Command/         # Comandos de consola
-│   ├── Controller/      # Controladores
-│   ├── Entity/          # Entidades Doctrine
-│   ├── Repository/      # Repositorios
-│   └── Service/         # Servicios
-└── templates/           # Plantillas Twig
-```
+The backend uses Symfony 8.1, PHP 8.5 and PostgreSQL 18. Vite builds the React 19 host screen and the Tailwind CSS 4 styles shared with Twig. Use pnpm for all frontend commands.
 
-## Desarrollo Local con Docker
+### Docker Compose
 
-### Requisitos
-- Docker y Docker Compose
+Install Docker with Compose. Run the following commands from the repository root in a fresh checkout. If you already have a `.env` file, keep it and compare it with [.env.example](.env.example).
 
-### Iniciar el entorno
+The development configuration binds Nginx and Vite to **10.10.10.1**. If your machine does not own that address, replace it in [docker-compose.yml](docker-compose.yml) with `127.0.0.1` for local use. For live reload, the browser must also be able to reach the Vite origin in [vite.config.js](vite.config.js). Use the same host for both.
 
-```bash
-# Copiar variables de entorno
+```sh
 cp .env.example .env
-
-# Editar .env con tus valores
-nano .env
-
-# Iniciar contenedores
-docker compose up -d
-
-# Instalar dependencias PHP
+docker compose up -d --build
 docker compose exec php composer install
-
-# Instalar dependencias Node.js
-docker compose exec vite npm install
-
-# Ejecutar migraciones
-docker compose exec php php bin/console doctrine:migrations:migrate
-
-# Crear usuario admin
-docker compose exec php php bin/console app:create-admin
+docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec php php bin/console app:init-pool
 ```
 
-### Acceso
+The Vite service installs the locked frontend dependencies and starts the development server. The pool command prepares 300 rooms and 2,000 card templates by default. Run it on a new database before creating rooms or printing cards.
 
-- **Aplicacion**: http://localhost:8163
-- **Vite Dev Server**: http://localhost:5175 (HMR)
-- **PostgreSQL**: localhost:54320
+| Service | Default address |
+| --- | --- |
+| Web app | [http://10.10.10.1:8163](http://10.10.10.1:8163) |
+| Vite | [http://10.10.10.1:5175](http://10.10.10.1:5175) |
+| PostgreSQL from the host | `127.0.0.1:54320` |
+| PostgreSQL from PHP | `db:5432` |
 
-### Comandos utiles
+For a phone test, open the host screen using an address reachable from the phone. The QR code uses that origin. A link pointing at localhost will open the phone itself. To test without a live Vite server, stop the `vite` service and build the assets with `docker compose run --rm --no-deps vite sh -c 'corepack enable pnpm && pnpm install --frozen-lockfile && pnpm build'`.
 
-```bash
-# Ver logs
-docker compose logs -f
+To access the optional admin panel, run `docker compose exec php php bin/console app:create-admin` and sign in at `/admin/login`. Use `docker compose logs -f php vite nginx` to investigate startup issues and `docker compose down` to stop the stack while keeping database data.
 
-# Acceder a consola PHP
-docker compose exec php bash
+### Local toolchain
 
-# Limpiar cache
-docker compose exec php php bin/console cache:clear
+Install PHP 8.5 with intl, pdo_pgsql, zip, mbstring and XML support, Composer 2, PostgreSQL 18, Node.js 24+ and the pnpm version pinned in [package.json](package.json). Copy the environment template and set `DATABASE_URL` to your local PostgreSQL connection. Use a dedicated database and a unique `APP_SECRET`.
 
-# Detener contenedores
-docker compose down
-
-# Detener y eliminar volumenes
-docker compose down -v
-```
-
-## Desarrollo Local sin Docker
-
-### Requisitos
-- PHP 8.5 con extensiones: intl, pdo_pgsql, zip, mbstring
-- Composer 2.x
-- Node.js 24+
-- PostgreSQL 18+
-
-### Instalacion
-
-```bash
-# Instalar dependencias
+```sh
 composer install
-npm install
-
-# Configurar variables de entorno
-cp .env.example .env
-# Editar .env con tu DATABASE_URL
-
-# Ejecutar migraciones
-php bin/console doctrine:migrations:migrate
-
-# Compilar assets (desarrollo)
-npm run dev
-
-# En otra terminal, iniciar servidor PHP
-php -S localhost:8000 -t public
-```
-
-## Despliegue en Produccion
-
-### Docker Compose (Produccion)
-
-```bash
-# Usar docker-compose.prod.yml
-docker compose -f docker-compose.prod.yml up -d
-```
-
-### Pasos generales de produccion (manual)
-
-```bash
-# Instalar dependencias (sin dev)
-composer install --no-dev --optimize-autoloader
-npm ci
-
-# Compilar assets
-npm run build
-
-# Ejecutar migraciones
+pnpm install --frozen-lockfile
+php bin/console doctrine:database:create --if-not-exists
 php bin/console doctrine:migrations:migrate --no-interaction
-
-# Sembrar el pool si está vacío
 php bin/console app:init-pool
-
-# Limpiar y calentar cache
-php bin/console cache:clear --env=prod
-php bin/console cache:warmup --env=prod
+pnpm build
+php -S 127.0.0.1:8000 -t public
 ```
 
-## Entidades Principales
+Open [the app](http://127.0.0.1:8000). For live reload, run `pnpm dev` in another terminal and align the Vite origin with the local port (5173). The checked-in origin uses the Docker port (5175).
 
-| Entidad | Descripcion |
-|---------|-------------|
-| User | Usuarios admin del sistema |
-| Room | Salas de juego |
-| Game | Partidas de bingo |
-| Player | Jugadores en una partida |
-| Card | Cartones de bingo |
-| Draw | Numeros sorteados |
-| Claim | Reclamaciones (Linea, Bingo) |
+## Verify a change
 
-## Comandos de Consola
+Run `pnpm build` for a production frontend build. For the PHP suite, Doctrine appends `_test` to the database name. Use an isolated local database. The concurrency tests start separate PHP processes against PostgreSQL.
 
-```bash
-# Crear usuario administrador
-php bin/console app:create-admin
-
-# Limpiar cache
-php bin/console cache:clear
-
-# Ejecutar migraciones
-php bin/console doctrine:migrations:migrate
-
-# Generar nueva migracion
-php bin/console make:migration
-
-# Liberar salas sin actividad (por defecto, 12 horas)
-php bin/console app:rooms:release-stale --hours=12
-
-# Rehacer los cartones libres del pool con el generador actual
-php bin/console app:pool:regenerate-cards
-```
-
-`app:pool:regenerate-cards` solo toca los cartones que no está usando ninguna
-partida. Si al lanzarlo hay partidas en curso, se vuelve a lanzar más tarde para
-que entren los que faltan.
-
-En producción, `app:rooms:release-stale` va como tarea programada de Coolify
-sobre el servicio `php`, cada hora (`0 * * * *`). Sin ella, una sala que el
-anfitrión abandona se queda ocupada hasta que alguien la libera desde el panel.
-
-Las sesiones se guardan en Postgres (tabla `sessions`), así que un despliegue o
-un reinicio no echa al anfitrión ni a los jugadores de una partida en curso.
-
-## Tests
-
-```bash
-# Una vez: base de datos de test
+```sh
 docker compose exec -e APP_ENV=test php php bin/console doctrine:database:create --if-not-exists
-docker compose exec -e APP_ENV=test php php bin/console doctrine:migrations:migrate -n
-
-# Lanzar los tests
+docker compose exec -e APP_ENV=test php php bin/console doctrine:migrations:migrate --no-interaction
 docker compose exec -e APP_ENV=test -e XDEBUG_MODE=off php php bin/phpunit
 ```
 
-`tests/Concurrency` lanza procesos PHP en paralelo contra Postgres para
-comprobar que dos peticiones a la vez no reparten la misma sala, los mismos
-cartones o la misma bola, ni dejan dos reclamaciones pendientes.
+For a quick browser check, use separate browser profiles for the host and player. Start at `/`, join through `/fiesta/unirse`, draw a few balls and review a claim. Rotate the player screen, check the board on a short laptop display and switch languages during play.
 
-## Variables de Entorno
+## Where to make changes
 
-| Variable | Descripcion | Ejemplo |
-|----------|-------------|---------|
-| APP_ENV | Entorno (dev/prod) | `prod` |
-| APP_DEBUG | Debug activo | `0` |
-| APP_SECRET | Clave secreta Symfony | `abc123...` |
-| DATABASE_URL | Conexion base de datos | `postgresql://user:pass@host:5432/db?serverVersion=18&charset=utf8` |
-| TRUSTED_PROXIES | IPs de proxies confiables | `127.0.0.1` |
+| Area | Source |
+| --- | --- |
+| Host, caller, board and printing | [App.jsx](assets/react/App.jsx) |
+| Player screens | [Party templates](templates/fiesta/) and [player logic](assets/player.js) |
+| Admin and sign-in | [Admin templates](templates/admin/) and [security templates](templates/security/) |
+| Language detection and English translations | [Language preferences](assets/language.js) and [English strings](assets/english.js) |
+| Layout and themes | [Styles](assets/styles/) |
+| HTTP endpoints and game logic | [Controllers](src/Controller/) and [services](src/Service/) |
+| Database and tests | [Migrations](migrations/) and [tests](tests/) |
 
-## Utilidades Incluidas
+The [Capacitor bridge](assets/native.js) adds native features such as haptics and deep links when running inside a supported WebView. This repository contains the web application and [bridge configuration](capacitor.config.json). The native platform projects are separate. The player pages require a running Symfony server.
 
-- Entidades Doctrine con ULID: `Room`, `Player`, `Game`, `Draw`, `Card`, `Claim` y `User`
-- Generador de cartones en PHP (`src/Service/BingoCardGenerator.php`)
-- Impresion de cartones PDF con diseño profesional (logo B, numero unico, logo Thrax.es, marca BINGOENCASA.ES)
-- Comando `app:create-admin` para provisionar usuarios del panel
-- Controlador Stimulus `utility` para copiados rapidos y confirmaciones
+## Production
 
-## App movil (Capacitor)
+[docker-compose.prod.yml](docker-compose.prod.yml) builds the PHP and Nginx targets from [docker/Dockerfile.prod](docker/Dockerfile.prod). Provide an external PostgreSQL 18 instance, its Docker network name in `POSTGRES_NETWORK`, a complete `DATABASE_URL` and a private `APP_SECRET`. Route HTTPS traffic to the `web` service on port 80. The production stack expects a reverse proxy and publishes no host ports.
 
-El Modo Fiesta (la vista del jugador en el movil) esta preparado para empaquetarse
-como app nativa con **Capacitor**.
+The PHP entrypoint waits for PostgreSQL, runs migrations and warms the cache. Initialize the pool once on a fresh database. Sessions live in PostgreSQL so connected players can survive container restarts.
 
-### Ya integrado en el codigo
+| Maintenance command in the PHP container | When to run it |
+| --- | --- |
+| `php bin/console app:rooms:release-stale --hours=12` | Schedule hourly in Coolify with `0 * * * *` to return abandoned rooms to the pool. |
+| `php bin/console app:pool:regenerate-cards` | Refresh unused templates after changing the generator. Run again when active games have finished. |
 
-- **Vibracion** al cantarse un numero de tu carton, al reclamar y al ganar
-  (`navigator.vibrate` en navegador/Android; Capacitor Haptics en iOS).
-- **Pantalla siempre encendida** durante la partida (Screen Wake Lock API).
-- **Areas seguras** (notch) en la barra de acciones del jugador.
-- **Barra de estado** oscura y **deep link** del QR (`/fiesta/unirse`) cuando se
-  ejecuta dentro de Capacitor (`assets/native.js`).
+Avoid `app:init-pool --force` on a live installation. It deletes existing pool data.
 
-Estos helpers son no-op en navegador web y se activan solos dentro de la WebView
-nativa, por lo que el mismo build sirve para web y app.
+## License
 
-### Generar las plataformas nativas
-
-Requiere una maquina con Android Studio (Android) y/o Xcode (iOS). No se puede
-hacer dentro de este entorno Docker/WSL.
-
-```bash
-# Dependencias ya declaradas en package.json (@capacitor/core, cli, app,
-# haptics, status-bar). Instalalas y añade las plataformas:
-npm install
-npx cap add android
-npx cap add ios
-
-# Compila los assets web y sincroniza con los proyectos nativos
-npm run build
-npx cap sync
-```
-
-Como la vista del jugador la sirve Symfony (Twig), en el dispositivo la app debe
-apuntar al sitio publicado. Configura el destino con la variable de entorno del
-orquestador (no se hardcodea) añadiendo `server.url` a `capacitor.config.json`
-en el build de produccion, por ejemplo `https://bingoencasa.es`.
-
-### Builds firmados
-
-- **Android**: abre `android/` en Android Studio, genera un keystore y un App
-  Bundle firmado (Build > Generate Signed Bundle).
-- **iOS**: abre `ios/App/App.xcworkspace` en Xcode, configura el equipo de firma
-  y archiva para subir a App Store Connect.
-
-## Licencia
-
-[GNU AGPL v3.0 o posterior](LICENSE). Si modificas el código y lo ofreces como
-servicio en red, tienes que publicar tus cambios bajo la misma licencia.
+[GNU Affero General Public License v3.0 or later](LICENSE)

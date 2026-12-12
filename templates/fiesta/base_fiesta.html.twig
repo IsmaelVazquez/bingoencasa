@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{% block title %}Modo Fiesta - BingoEnCasa{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,8 +10,9 @@
     {{ vite_entry_link_tags('fiesta') }}
     {% block stylesheets %}{% endblock %}
 </head>
-<body class="text-white antialiased min-h-screen">
-    <div class="min-h-screen flex flex-col">
+<body class="text-white antialiased">
+    <div class="fiesta-screen flex flex-col">
+        <language-picker class="self-end mr-3"></language-picker>
         {% block body %}{% endblock %}
         {% block credito %}
             <div class="flex justify-center px-4 pb-6 text-white/70">{{ include('_credito_thrax.html.twig') }}</div>

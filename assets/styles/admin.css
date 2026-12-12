@@ -9,3 +9,10 @@ html, body {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
 }
+
+body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+section { overflow-wrap: anywhere; }
+table { overflow-wrap: normal; }
+table th, table td { padding-inline: .75rem; }

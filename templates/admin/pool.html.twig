@@ -5,62 +5,62 @@
 {% block body %}
     {% include 'admin/_nav.html.twig' %}
 
-    <section class="mx-auto max-w-6xl px-6 pb-12">
+    <section class="mx-auto max-w-6xl px-3 sm:px-6 pb-12">
         <div class="mb-8 space-y-1">
-            <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600">Recursos</p>
-            <h1 class="text-3xl font-bold text-slate-900">Gestión del Pool</h1>
-            <p class="text-slate-600">Administra las salas y cartones pre-generados del sistema.</p>
+            <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600" data-i18n>Recursos</p>
+            <h1 class="text-3xl font-bold text-slate-900" data-i18n>Gestión del Pool</h1>
+            <p class="text-slate-600" data-i18n>Administra las salas y cartones pre-generados del sistema.</p>
         </div>
 
         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-semibold text-slate-500">Salas Totales</p>
+                <p class="text-sm font-semibold text-slate-500" data-i18n>Salas Totales</p>
                 <p class="mt-2 text-3xl font-black text-slate-900">{{ totalRooms }}</p>
-                <p class="text-xs text-slate-500">En el pool</p>
+                <p class="text-xs text-slate-500" data-i18n>En el pool</p>
             </div>
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-semibold text-slate-500">Salas Disponibles</p>
+                <p class="text-sm font-semibold text-slate-500" data-i18n>Salas Disponibles</p>
                 <p class="mt-2 text-3xl font-black text-emerald-600">{{ availableRooms }}</p>
-                <p class="text-xs text-slate-500">Listas para usar</p>
+                <p class="text-xs text-slate-500" data-i18n>Listas para usar</p>
             </div>
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-semibold text-slate-500">Cartones Totales</p>
+                <p class="text-sm font-semibold text-slate-500" data-i18n>Cartones Totales</p>
                 <p class="mt-2 text-3xl font-black text-slate-900">{{ totalCardTemplates }}</p>
-                <p class="text-xs text-slate-500">Pre-generados</p>
+                <p class="text-xs text-slate-500" data-i18n>Pre-generados</p>
             </div>
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-semibold text-slate-500">Cartones Disponibles</p>
+                <p class="text-sm font-semibold text-slate-500" data-i18n>Cartones Disponibles</p>
                 <p class="mt-2 text-3xl font-black text-emerald-600">{{ availableCardTemplates }}</p>
-                <p class="text-xs text-slate-500">Listos para asignar</p>
+                <p class="text-xs text-slate-500" data-i18n>Listos para asignar</p>
             </div>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-3 mb-8">
             <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h3 class="text-lg font-bold text-slate-900 mb-4">Acciones Rápidas</h3>
+                <h3 class="text-lg font-bold text-slate-900 mb-4" data-i18n>Acciones Rápidas</h3>
                 <div class="space-y-3">
                     <button type="button" 
                             data-action="click->pool#releaseStale"
-                            class="w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 transition">
+                            class="w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 transition" data-i18n>
                         Liberar Salas Inactivas (24h)
                     </button>
                     <button type="button" 
                             data-action="click->pool#releaseAll"
-                            class="w-full rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 transition">
+                            class="w-full rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 transition" data-i18n>
                         Liberar Todo el Pool
                     </button>
                 </div>
-                <p class="mt-4 text-xs text-slate-500">
+                <p class="mt-4 text-xs text-slate-500" data-i18n>
                     Liberar salas devuelve los recursos al pool para que puedan ser reutilizados.
                 </p>
             </div>
 
             <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-                <h3 class="text-lg font-bold text-slate-900 mb-2">Uso del Pool</h3>
+                <h3 class="text-lg font-bold text-slate-900 mb-2" data-i18n>Uso del Pool</h3>
                 <div class="space-y-4">
                     <div>
                         <div class="flex justify-between text-sm mb-1">
-                            <span class="text-slate-600">Salas en uso</span>
+                            <span class="text-slate-600" data-i18n>Salas en uso</span>
                             <span class="font-semibold">{{ usedRooms }} / {{ totalRooms }}</span>
                         </div>
                         <div class="w-full bg-slate-200 rounded-full h-3">
@@ -69,7 +69,7 @@
                     </div>
                     <div>
                         <div class="flex justify-between text-sm mb-1">
-                            <span class="text-slate-600">Cartones en uso</span>
+                            <span class="text-slate-600" data-i18n>Cartones en uso</span>
                             <span class="font-semibold">{{ usedCardTemplates }} / {{ totalCardTemplates }}</span>
                         </div>
                         <div class="w-full bg-slate-200 rounded-full h-3">
@@ -81,12 +81,12 @@
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm" data-controller="pool">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-wrap gap-2 items-center justify-between mb-4">
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900">Salas Activas</h3>
-                    <p class="text-sm text-slate-500">Salas actualmente en uso</p>
+                    <h3 class="text-lg font-bold text-slate-900" data-i18n>Salas Activas</h3>
+                    <p class="text-sm text-slate-500" data-i18n>Salas actualmente en uso</p>
                 </div>
-                <span class="rounded-full bg-indigo-100 px-3 py-1 text-sm font-semibold text-indigo-700">{{ usedRooms }} activas</span>
+                <span class="rounded-full bg-indigo-100 px-3 py-1 text-sm font-semibold text-indigo-700">{{ usedRooms }} <span data-i18n>activas</span></span>
             </div>
 
             {% if activeRooms is not empty %}
@@ -94,12 +94,12 @@
                     <table class="w-full text-left text-sm">
                         <thead class="border-b border-slate-200 text-slate-500">
                             <tr>
-                                <th class="pb-3 font-semibold">Código</th>
-                                <th class="pb-3 font-semibold">Nombre</th>
+                                <th class="pb-3 font-semibold" data-i18n>Código</th>
+                                <th class="pb-3 font-semibold" data-i18n>Nombre</th>
                                 <th class="pb-3 font-semibold">PIN</th>
-                                <th class="pb-3 font-semibold">Jugadores</th>
-                                <th class="pb-3 font-semibold">Último Uso</th>
-                                <th class="pb-3 font-semibold text-right">Acciones</th>
+                                <th class="pb-3 font-semibold" data-i18n>Jugadores</th>
+                                <th class="pb-3 font-semibold" data-i18n>Último Uso</th>
+                                <th class="pb-3 font-semibold text-right" data-i18n>Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -122,13 +122,13 @@
                                         <button type="button" 
                                                 data-action="click->pool#resetPin"
                                                 data-pool-room-id-param="{{ room.id }}"
-                                                class="rounded bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition">
+                                                class="rounded bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition" data-i18n>
                                             Nuevo PIN
                                         </button>
                                         <button type="button" 
                                                 data-action="click->pool#releaseRoom"
                                                 data-pool-room-id-param="{{ room.id }}"
-                                                class="rounded bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-200 transition">
+                                                class="rounded bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-200 transition" data-i18n>
                                             Liberar
                                         </button>
                                     </td>
@@ -138,16 +138,17 @@
                     </table>
                 </div>
             {% else %}
-                <p class="py-8 text-center text-slate-500">No hay salas activas en este momento. Todas las salas están disponibles en el pool.</p>
+                <p class="py-8 text-center text-slate-500" data-i18n>No hay salas activas en este momento. Todas las salas están disponibles en el pool.</p>
             {% endif %}
         </div>
     </section>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            const t = window.adminText;
             const poolController = {
                 async resetPin(roomId) {
-                    if (!confirm('¿Cambiar el PIN de esta sala? Los jugadores actuales necesitarán el nuevo PIN.')) return;
+                    if (!confirm(t('¿Cambiar el PIN de esta sala? Los jugadores actuales necesitarán el nuevo PIN.'))) return;
                     
                     try {
                         const response = await fetch(`/admin/pool/room/${roomId}/reset-pin`, { method: 'POST', headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content } });
@@ -158,17 +159,17 @@
                             if (row) {
                                 row.querySelector('.room-pin').textContent = data.nuevoPin;
                             }
-                            alert('PIN actualizado: ' + data.nuevoPin);
+                            alert(t('PIN actualizado') + ' · ' + data.nuevoPin);
                         } else {
-                            alert('Error: ' + data.error);
+                            alert(t(data.error, 'Operation failed.'));
                         }
                     } catch (e) {
-                        alert('Error de conexión');
+                        alert(t('Error de conexión'));
                     }
                 },
 
                 async releaseRoom(roomId) {
-                    if (!confirm('¿Liberar esta sala? Se eliminarán todos los jugadores y la sala volverá al pool.')) return;
+                    if (!confirm(t('¿Liberar esta sala? Se eliminarán todos los jugadores y la sala volverá al pool.'))) return;
                     
                     try {
                         const response = await fetch(`/admin/pool/room/${roomId}/release`, { method: 'POST', headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content } });
@@ -177,18 +178,18 @@
                         if (data.exito) {
                             const row = document.querySelector(`tr[data-room-id="${roomId}"]`);
                             if (row) row.remove();
-                            alert(`Sala liberada. ${data.cartonesLiberados} cartones devueltos al pool.`);
+                            alert(document.documentElement.lang === 'en' ? `Room released. ${data.cartonesLiberados} cards returned to the pool.` : `Sala liberada. ${data.cartonesLiberados} cartones devueltos al pool.`);
                             location.reload();
                         } else {
-                            alert('Error: ' + data.error);
+                            alert(t(data.error, 'Operation failed.'));
                         }
                     } catch (e) {
-                        alert('Error de conexión');
+                        alert(t('Error de conexión'));
                     }
                 },
 
                 async releaseStale() {
-                    if (!confirm('¿Liberar todas las salas inactivas por más de 24 horas?')) return;
+                    if (!confirm(t('¿Liberar todas las salas inactivas por más de 24 horas?'))) return;
                     
                     try {
                         const response = await fetch('/admin/pool/release-stale', { 
@@ -199,32 +200,32 @@
                         const data = await response.json();
                         
                         if (data.exito) {
-                            alert(`${data.salasLiberadas} salas liberadas.`);
+                            alert(document.documentElement.lang === 'en' ? `${data.salasLiberadas} rooms released.` : `${data.salasLiberadas} salas liberadas.`);
                             location.reload();
                         } else {
-                            alert('Error: ' + data.error);
+                            alert(t(data.error, 'Operation failed.'));
                         }
                     } catch (e) {
-                        alert('Error de conexión');
+                        alert(t('Error de conexión'));
                     }
                 },
 
                 async releaseAll() {
-                    if (!confirm('¿LIBERAR TODO EL POOL? Esta acción liberará TODAS las salas y cartones. ¿Estás seguro?')) return;
-                    if (!confirm('Esta acción es irreversible. ¿Confirmar liberación total?')) return;
+                    if (!confirm(t('¿LIBERAR TODO EL POOL? Esta acción liberará TODAS las salas y cartones. ¿Estás seguro?'))) return;
+                    if (!confirm(t('Esta acción es irreversible. ¿Confirmar liberación total?'))) return;
                     
                     try {
                         const response = await fetch('/admin/pool/release-all', { method: 'POST', headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content } });
                         const data = await response.json();
                         
                         if (data.exito) {
-                            alert(`Pool liberado: ${data.salasLiberadas} salas, ${data.cartonesLiberados} cartones.`);
+                            alert(document.documentElement.lang === 'en' ? `Released ${data.salasLiberadas} rooms and ${data.cartonesLiberados} cards.` : `Pool liberado: ${data.salasLiberadas} salas, ${data.cartonesLiberados} cartones.`);
                             location.reload();
                         } else {
-                            alert('Error: ' + data.error);
+                            alert(t(data.error, 'Operation failed.'));
                         }
                     } catch (e) {
-                        alert('Error de conexión');
+                        alert(t('Error de conexión'));
                     }
                 }
             };

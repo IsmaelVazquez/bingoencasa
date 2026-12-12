@@ -1,0 +1,26 @@
+language-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    overflow: clip;
+    min-height: 2.75rem;
+    flex: none;
+    font: 700 .8125rem system-ui, sans-serif;
+    border-radius: .75rem;
+    color: inherit;
+}
+language-picker:hover { background-color: color-mix(in srgb, currentColor 9%, transparent); }
+language-picker:focus-within { outline: 2px solid currentColor; }
+language-picker select {
+    position: absolute;
+    inset: 0;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    opacity: 0;
+    font-size: 16px;
+}
