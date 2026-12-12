@@ -39,6 +39,18 @@ class InitPoolCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        $connection = $this->em->getConnection();
+
+        return $connection->transactional(function () use ($connection, $input, $output): int {
+            // Dos contenedores pueden arrancar a la vez. Contar solo después de obtener el bloqueo.
+            $connection->fetchOne("SELECT pg_advisory_xact_lock(hashtext('bingoencasa:init-pool'))");
+
+            return $this->populatePool($input, $output);
+        });
+    }
+
+    private function populatePool(InputInterface $input, OutputInterface $output): int
+    {
         $io = new SymfonyStyle($input, $output);
 
         $roomCount = (int) $input->getOption('rooms');

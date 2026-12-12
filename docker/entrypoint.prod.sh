@@ -28,6 +28,9 @@ echo "Postgres disponible."
 echo "Ejecutando migraciones..."
 php bin/console doctrine:migrations:migrate --env=prod --no-interaction --allow-no-migration
 
+echo "Comprobando salas y cartones del modo Fiesta..."
+php bin/console app:init-pool --env=prod --no-interaction --no-ansi
+
 echo "Regenerando cache de producción..."
 rm -rf var/cache/prod
 php bin/console cache:warmup --env=prod --no-debug

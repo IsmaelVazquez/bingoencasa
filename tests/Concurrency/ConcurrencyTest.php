@@ -12,6 +12,24 @@ use Symfony\Component\Process\Process;
  */
 class ConcurrencyTest extends FiestaTestCase
 {
+    public function testParallelPoolInitializationPreservesAssignedRoomsAndCards(): void
+    {
+        $code = $this->createRoom()['salaCodigo'];
+        [$player, $playerId] = $this->join($code, 'Ana');
+        $gameId = $this->createGame($code)['partidaId'];
+        $cardId = $this->firstCardOf($player, $playerId, $gameId);
+
+        $this->runAtOnce(array_fill(0, 3, ['init-pool', '10', '100']));
+
+        $state = $this->api($this->host, 'GET', '/api/estado');
+        self::assertSame(10, $state['totalSalas']);
+        self::assertSame(9, $state['salasDisponibles']);
+        $conn = $this->em()->getConnection();
+        self::assertSame(100, (int) $conn->fetchOne('SELECT COUNT(*) FROM card_template'));
+        self::assertSame(99, (int) $conn->fetchOne('SELECT COUNT(*) FROM card_template WHERE is_available'));
+        self::assertSame($cardId, $this->firstCardOf($player, $playerId, $gameId));
+    }
+
     public function testSimultaneousHostsNeverShareARoom(): void
     {
         $this->resetDatabase(rooms: 4, cardTemplates: 0);

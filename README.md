@@ -86,7 +86,9 @@ The [Capacitor bridge](assets/native.js) adds native features such as haptics an
 
 [docker-compose.prod.yml](docker-compose.prod.yml) builds the PHP and Nginx targets from [docker/Dockerfile.prod](docker/Dockerfile.prod). Provide an external PostgreSQL 18 instance, its Docker network name in `POSTGRES_NETWORK`, a complete `DATABASE_URL` and a private `APP_SECRET`. Route HTTPS traffic to the `web` service on port 80. The production stack expects a reverse proxy and publishes no host ports.
 
-The PHP entrypoint waits for PostgreSQL, runs migrations and warms the cache. Initialize the pool once on a fresh database. Sessions live in PostgreSQL so connected players can survive container restarts.
+The PHP entrypoint waits for PostgreSQL, runs migrations, initializes the pool and warms the cache. On each start, `app:init-pool` adds only what is missing to reach 300 rooms and 2,000 card templates. It counts resources already in use and preserves active games. A PostgreSQL advisory lock serializes initialization when multiple containers start together.
+
+After deployment, check `/api/estado`. A fresh installation should report 300 total rooms and 300 available rooms. Sessions live in PostgreSQL so connected players can survive container restarts.
 
 | Maintenance command in the PHP container | When to run it |
 | --- | --- |

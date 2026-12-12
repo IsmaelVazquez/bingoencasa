@@ -6,6 +6,7 @@
  * a la vez. Imprime el resultado en la última línea.
  *
  * php worker.php <barrera> acquire-room
+ * php worker.php <barrera> init-pool <salas> <cartones>
  * php worker.php <barrera> take-cards <n>
  * php worker.php <barrera> json <sesion> <metodo> <uri> <cuerpo-json>
  * php worker.php <barrera> form <sesion> <uri> <campos-json>
@@ -15,6 +16,8 @@ use App\Kernel;
 use App\Repository\CardTemplateRepository;
 use App\Repository\RoomRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Dotenv\Dotenv;
 
@@ -46,6 +49,16 @@ while (!file_exists($barrier)) {
 }
 
 switch ($action) {
+    case 'init-pool':
+        $command = (new Application($kernel))->find('app:init-pool');
+        $tester = new CommandTester($command);
+        $status = $tester->execute(['--rooms' => $args[0], '--cards' => $args[1]]);
+        if ($status !== 0) {
+            fwrite(STDERR, $tester->getDisplay());
+            exit($status);
+        }
+        break;
+
     case 'acquire-room':
         $room = $container->get(RoomRepository::class)->acquireAvailableRoom();
         $em->flush();
