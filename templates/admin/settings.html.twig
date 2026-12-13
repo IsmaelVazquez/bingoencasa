@@ -30,7 +30,7 @@
                                class="peer sr-only" 
                                {{ modoBombo ? 'checked' : '' }}
                                data-key="modo_bombo_enabled"
-                               onchange="toggleSetting(this)">
+                               data-toggle-url="{{ path('app_admin_settings_toggle') }}">
                         <div class="peer h-7 w-14 rounded-full bg-slate-200 after:absolute after:left-[4px] after:top-[4px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-indigo-600 peer-checked:after:translate-x-7 peer-focus:ring-4 peer-focus:ring-indigo-300"></div>
                     </label>
                 </div>
@@ -53,7 +53,7 @@
                                class="peer sr-only" 
                                {{ modoFiesta ? 'checked' : '' }}
                                data-key="modo_fiesta_enabled"
-                               onchange="toggleSetting(this)">
+                               data-toggle-url="{{ path('app_admin_settings_toggle') }}">
                         <div class="peer h-7 w-14 rounded-full bg-slate-200 after:absolute after:left-[4px] after:top-[4px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-pink-600 peer-checked:after:translate-x-7 peer-focus:ring-4 peer-focus:ring-pink-300"></div>
                     </label>
                 </div>
@@ -62,40 +62,4 @@
 
         <div id="status-message" class="mt-6 hidden rounded-lg p-4 text-center font-semibold"></div>
     </section>
-
-    <script>
-        async function toggleSetting(checkbox) {
-            const key = checkbox.dataset.key;
-            const enabled = checkbox.checked ? '1' : '0';
-            const statusEl = document.getElementById('status-message');
-            
-            try {
-                const formData = new FormData();
-                formData.append('key', key);
-                formData.append('enabled', enabled);
-                
-                const response = await fetch('{{ path("app_admin_settings_toggle") }}', {
-                    method: 'POST',
-                    headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content },
-                    body: formData
-                });
-                
-                const data = await response.json();
-                
-                if (data.exito) {
-                    statusEl.className = 'mt-6 rounded-lg p-4 text-center font-semibold bg-green-100 text-green-800';
-                    statusEl.textContent = window.adminText('Configuración actualizada correctamente');
-                    statusEl.classList.remove('hidden');
-                    setTimeout(() => statusEl.classList.add('hidden'), 3000);
-                } else {
-                    throw new Error(data.error);
-                }
-            } catch (error) {
-                statusEl.className = 'mt-6 rounded-lg p-4 text-center font-semibold bg-red-100 text-red-800';
-                statusEl.textContent = window.adminText('Error al guardar') + ' · ' + window.adminText(error.message, 'Please try again.');
-                statusEl.classList.remove('hidden');
-                checkbox.checked = !checkbox.checked;
-            }
-        }
-    </script>
 {% endblock %}

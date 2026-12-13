@@ -19,9 +19,11 @@ abstract class FiestaTestCase extends WebTestCase
     protected const PIN = '1234';
 
     protected KernelBrowser $host;
+    private \WeakMap $tokens;
 
     protected function setUp(): void
     {
+        $this->tokens = new \WeakMap();
         $this->host = static::createClient();
         static::getContainer()->get('test.rate_limiter_pool')->clear();
         $this->resetDatabase();
@@ -70,10 +72,20 @@ abstract class FiestaTestCase extends WebTestCase
         return static::getContainer()->get('test.client');
     }
 
+    protected function fiestaToken(KernelBrowser $browser): string
+    {
+        return $this->tokens[$browser] ??= $browser->request('GET', '/fiesta/unirse')
+            ->filter('meta[name="fiesta-csrf"]')->attr('content');
+    }
+
     /** @return array<string, mixed> */
     protected function api(KernelBrowser $browser, string $method, string $uri, array $body = []): array
     {
-        $browser->request($method, $uri, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($body));
+        $headers = ['CONTENT_TYPE' => 'application/json'];
+        if ($method === 'POST') {
+            $headers['HTTP_X_CSRF_TOKEN'] = $this->fiestaToken($browser);
+        }
+        $browser->request($method, $uri, server: $headers, content: json_encode($body));
 
         return json_decode((string) $browser->getResponse()->getContent(), true) ?? [];
     }
@@ -96,7 +108,7 @@ abstract class FiestaTestCase extends WebTestCase
     protected function join(string $code, string $nickname, ?KernelBrowser $browser = null): array
     {
         $browser ??= $this->newBrowser();
-        $browser->request('POST', '/fiesta/unirse', ['codigo' => $code, 'pin' => $this->pinOf($code), 'apodo' => $nickname]);
+        $browser->request('POST', '/fiesta/unirse', ['_token' => $this->fiestaToken($browser), 'codigo' => $code, 'pin' => $this->pinOf($code), 'apodo' => $nickname]);
         $response = $browser->getResponse();
         self::assertTrue($response->isRedirect(), 'No se pudo unir ' . $nickname . ': ' . strip_tags((string) $response->getContent()));
         preg_match('~/jugar/([0-9A-Z]+)$~', (string) $response->headers->get('Location'), $m);

@@ -12,7 +12,7 @@ class JoinTest extends FiestaTestCase
         $this->join($code, 'Ana');
 
         $other = $this->newBrowser();
-        $other->request('POST', '/fiesta/unirse', ['codigo' => $code, 'pin' => $this->pinOf($code), 'apodo' => 'Ana']);
+        $other->request('POST', '/fiesta/unirse', ['_token' => $this->fiestaToken($other), 'codigo' => $code, 'pin' => $this->pinOf($code), 'apodo' => 'Ana']);
 
         self::assertFalse($other->getResponse()->isRedirect());
         self::assertStringContainsString('ya está en uso', (string) $other->getResponse()->getContent());
@@ -25,7 +25,7 @@ class JoinTest extends FiestaTestCase
         $this->join($code, 'Ana');
 
         $other = $this->newBrowser();
-        $other->request('POST', '/fiesta/unirse', ['codigo' => $code, 'pin' => $this->pinOf($code), 'apodo' => 'Luis']);
+        $other->request('POST', '/fiesta/unirse', ['_token' => $this->fiestaToken($other), 'codigo' => $code, 'pin' => $this->pinOf($code), 'apodo' => 'Luis']);
 
         self::assertStringContainsString('La sala está llena', (string) $other->getResponse()->getContent());
     }

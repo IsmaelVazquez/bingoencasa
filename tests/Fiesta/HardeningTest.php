@@ -75,10 +75,10 @@ class HardeningTest extends FiestaTestCase
         $guest = $this->newBrowser();
         for ($i = 0; $i < 40; $i++) {
             // Cada intento desde una IP distinta: el límite por IP no salta.
-            $guest->request('POST', '/fiesta/unirse', ['codigo' => $code, 'pin' => $wrong, 'apodo' => 'X' . $i], server: ['REMOTE_ADDR' => '10.20.0.' . $i]);
+            $guest->request('POST', '/fiesta/unirse', ['_token' => $this->fiestaToken($guest), 'codigo' => $code, 'pin' => $wrong, 'apodo' => 'X' . $i], server: ['REMOTE_ADDR' => '10.20.0.' . $i]);
         }
 
-        $guest->request('POST', '/fiesta/unirse', ['codigo' => $code, 'pin' => $pin, 'apodo' => 'Ana'], server: ['REMOTE_ADDR' => '10.20.1.1']);
+        $guest->request('POST', '/fiesta/unirse', ['_token' => $this->fiestaToken($guest), 'codigo' => $code, 'pin' => $pin, 'apodo' => 'Ana'], server: ['REMOTE_ADDR' => '10.20.1.1']);
 
         self::assertFalse($guest->getResponse()->isRedirect());
         self::assertStringContainsString('demasiados intentos', (string) $guest->getResponse()->getContent());
@@ -91,7 +91,7 @@ class HardeningTest extends FiestaTestCase
 
         $guest = $this->newBrowser();
         for ($i = 0; $i < 40; $i++) {
-            $guest->request('POST', '/fiesta/unirse', ['codigo' => $code, 'pin' => 'xxxx', 'apodo' => 'X' . $i], server: ['REMOTE_ADDR' => '10.20.0.' . $i]);
+            $guest->request('POST', '/fiesta/unirse', ['_token' => $this->fiestaToken($guest), 'codigo' => $code, 'pin' => 'xxxx', 'apodo' => 'X' . $i], server: ['REMOTE_ADDR' => '10.20.0.' . $i]);
         }
 
         [, $again] = $this->join($code, 'Ana', $ana);

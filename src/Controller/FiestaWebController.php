@@ -54,6 +54,14 @@ class FiestaWebController extends AbstractController
             $limiter = $fiestaPinFallidoLimiter->create($request->getClientIp() . '|' . $codigo);
             $roomLimiter = $fiestaPinSalaLimiter->create($codigo);
 
+            if (!$this->isCsrfTokenValid('fiesta', $request->request->get('_token'))) {
+                return $this->render('fiesta/unirse.html.twig', [
+                    'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
+                    'codigoFromQr' => $codigoFromQr,
+                    'pinFromQr' => '',
+                ], new Response(status: Response::HTTP_FORBIDDEN));
+            }
+
             if ($codigo === '' || $pin === '' || $apodo === null) {
                 $error = 'Por favor, introduce el código de sala, PIN y tu apodo.';
             } elseif ($limiter->consume(0)->getRemainingTokens() === 0) {

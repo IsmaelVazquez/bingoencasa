@@ -1,3 +1,4 @@
+import { fiestaPost } from './fiestaApi.js';
 import { language, onLanguageChange, prize, t } from './language.js';
 
 const { jugadorId, apodo: apodoPropio, sala: salaCodigo } = document.getElementById('app').dataset;
@@ -392,12 +393,9 @@ async function reclamar(tipo) {
     announce(viewAnnouncements().comprobando);
     let error = null;
     try {
-        const res = await fetch('/api/reclamaciones', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ partidaId, jugadorId, cartonId: card.cartonId, tipo }),
-            signal: timeoutSignal(FETCH_TIMEOUT)
-        });
+        const res = await fiestaPost('/api/reclamaciones', {
+            partidaId, jugadorId, cartonId: card.cartonId, tipo,
+        }, timeoutSignal(FETCH_TIMEOUT));
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.exito) {
             error = t(data.error || 'No se ha podido cantar. Inténtalo otra vez.', 'Could not send your claim. Please try again.');

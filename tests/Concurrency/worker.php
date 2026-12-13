@@ -41,6 +41,7 @@ if ($action === 'json' || $action === 'form') {
     if ($args[0] !== '') {
         $client->getCookieJar()->set(new Cookie('MOCKSESSID', $args[0]));
     }
+    $token = $client->request('GET', '/fiesta/unirse')->filter('meta[name="fiesta-csrf"]')->attr('content');
 }
 
 echo "READY\n";
@@ -74,12 +75,12 @@ switch ($action) {
         break;
 
     case 'json':
-        $client->request($args[1], $args[2], server: ['CONTENT_TYPE' => 'application/json'], content: $args[3]);
+        $client->request($args[1], $args[2], server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: $args[3]);
         echo $client->getResponse()->getStatusCode(), "\n";
         break;
 
     case 'form':
-        $client->request('POST', $args[1], json_decode($args[2], true));
+        $client->request('POST', $args[1], ['_token' => $token] + json_decode($args[2], true));
         echo $client->getResponse()->getStatusCode(), "\n";
         break;
 }

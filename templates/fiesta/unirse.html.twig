@@ -14,6 +14,7 @@
         {% endif %}
         
         <form method="POST" class="space-y-6">
+            <input type="hidden" name="_token" value="{{ csrf_token('fiesta') }}">
             <div>
                 <label for="codigo" class="block text-sm font-medium text-white/70 mb-2" data-i18n>Código de Sala</label>
                 <input 
@@ -66,16 +67,4 @@
         </a>
     </div>
 </div>
-
-<script>
-// El QR lleva el PIN en el fragmento (#pin=1234), que el navegador no envía al
-// servidor. Se copia al campo y se borra de la barra de direcciones.
-(() => {
-    const pin = new URLSearchParams(location.hash.slice(1)).get('pin');
-    if (!pin) return;
-    const field = document.getElementById('pin');
-    if (!field.value) field.value = pin.replace(/\D/g, '').slice(0, 4);
-    history.replaceState(null, '', location.pathname + location.search);
-})();
-</script>
 {% endblock %}

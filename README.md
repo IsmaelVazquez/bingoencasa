@@ -90,6 +90,18 @@ The PHP entrypoint waits for PostgreSQL, runs migrations, initializes the pool a
 
 After deployment, check `/api/estado`. A fresh installation should report 300 total rooms and 300 available rooms. Sessions live in PostgreSQL so connected players can survive container restarts.
 
+### Browser security
+
+The host and player pages provide a session token in `meta[name="fiesta-csrf"]`. Use [fiestaPost](assets/fiestaApi.js) for game updates. It sends the token in the `X-CSRF-Token` header. The join form includes a hidden token. The admin panel uses a separate token. Refresh pages opened before this update to load the new client and tokens.
+
+Admin sign-in allows five failed attempts per account and IP address in 15 minutes. A separate limit of 25 applies across accounts from the same address. Keep the reverse proxy configured to forward the client IP and HTTPS scheme.
+
+The production Nginx configuration sets HSTS for 30 days on the current host and restricts scripts to the same origin. Put new scripts and event handlers in the Vite entries. Check the QR invitation, card printing and admin controls after changing the content security policy.
+
+### Maintenance
+
+Configure database backups and scheduled tasks separately in your hosting environment. Deploying the application does not create these schedules.
+
 | Maintenance command in the PHP container | When to run it |
 | --- | --- |
 | `php bin/console app:rooms:release-stale --hours=12` | Schedule hourly in Coolify with `0 * * * *` to return abandoned rooms to the pool. |

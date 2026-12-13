@@ -1,3 +1,4 @@
+import { fiestaPost } from '../fiestaApi.js';
 import { language, onLanguageChange, prize, t, voiceLocale } from '../language.js';
 import React, { useSyncExternalStore, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
@@ -322,7 +323,7 @@ const printCards = async (numCards = 12) => {
                 </style>
             </head>
             <body>
-                <button onclick="window.print()" class="print-btn no-print">
+                <button class="print-btn no-print">
                     ${t('Imprimir')} ${cartones.length} ${t('cartones')}
                 </button>
                 <div class="print-page">
@@ -363,6 +364,7 @@ const printCards = async (numCards = 12) => {
         htmlContent += `</div></body></html>`;
         printWindow.document.write(htmlContent);
         printWindow.document.close();
+        printWindow.document.querySelector('.print-btn').addEventListener('click', () => printWindow.print());
     } catch (error) {
         console.error('Error fetching cards:', error);
         alert(t('Error de conexión al obtener cartones'));
@@ -831,7 +833,7 @@ const App = () => {
                 return;
             }
             try {
-                const res = await fetch(`/api/partidas/${partidaId}/sacar-bola`, { method: 'POST' });
+                const res = await fiestaPost(`/api/partidas/${partidaId}/sacar-bola`);
                 const data = await res.json();
                 if (data.exito && data.bolaActual) {
                     newNumber = data.bolaActual;
@@ -921,11 +923,7 @@ const App = () => {
         if(confirm(t('¿Seguro que quieres salir y volver al inicio?'))) {
             if (isFiestaMode && partidaId) {
                 // Cierra la partida y devuelve la sala; si falla, la tarea de salas inactivas la recoge.
-                fetch(`/api/partidas/${partidaId}/finalizar`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ liberarSala: true }),
-                }).catch(() => {});
+                fiestaPost(`/api/partidas/${partidaId}/finalizar`, { liberarSala: true }).catch(() => {});
             }
             stopGame();
             setAvailableNumbers(generateShuffledPool());
@@ -1035,14 +1033,13 @@ const App = () => {
     useEffect(() => {
         if (appMode === 'HOST_LOBBY' && !roomCode && !isCreatingRoom) {
             setIsCreatingRoom(true);
-            fetch('/api/salas', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nombreSala: 'Sala de Bingo' })
-            })
+            fiestaPost('/api/salas', { nombreSala: 'Sala de Bingo' })
             .then(res => res.json())
             .then(data => {
-                if (data.exito) {
+                if (!data.exito) {
+                    setAppMode('LANDING');
+                    alert(t(data.error, 'Could not create the room. Refresh the page and try again.'));
+                } else {
                     setRoomCode(data.salaCodigo);
                     setRoomName(data.nombreSala);
                     setRoomPin(data.salaPin || '');
@@ -1052,6 +1049,8 @@ const App = () => {
             })
             .catch(err => {
                 console.error('Error creating room:', err);
+                setAppMode('LANDING');
+                alert(t('Error de conexión'));
                 setIsCreatingRoom(false);
             });
         }
@@ -1212,7 +1211,7 @@ const App = () => {
         setResolvingClaim(true);
         const { reclamacionId, tipo, apodo } = fiestaClaim;
         try {
-            const res = await fetch(`/api/reclamaciones/${reclamacionId}/${accion}`, { method: 'POST' });
+            const res = await fiestaPost(`/api/reclamaciones/${reclamacionId}/${accion}`);
             const data = await res.json();
             if (!data.exito) {
                 setHostToast({ msg: t(data.error || 'No se pudo procesar la reclamación', 'Could not process the claim'), kind: 'error' });
@@ -1249,11 +1248,7 @@ const App = () => {
     const nuevaPartidaTrasGanador = async () => {
         try {
             if (partidaId) {
-                await fetch(`/api/partidas/${partidaId}/finalizar`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ liberarSala: true }),
-                });
+                await fiestaPost(`/api/partidas/${partidaId}/finalizar`, { liberarSala: true });
             }
         } catch (e) {
             // Continuar igualmente al menú de inicio.
@@ -1383,7 +1378,7 @@ const App = () => {
     // Salir de la sala de espera la devuelve al pool para el siguiente anfitrión.
     const leaveLobby = () => {
         if (roomCode) {
-            fetch(`/api/salas/${roomCode}/liberar`, { method: 'POST' }).catch(() => {});
+            fiestaPost(`/api/salas/${roomCode}/liberar`).catch(() => {});
         }
         setAppMode('LANDING');
     };
@@ -1394,15 +1389,11 @@ const App = () => {
 
         try {
             // 1. Create game in backend
-            const createRes = await fetch(`/api/salas/${roomCode}/partidas`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    premioObjetivo: 'BINGO',
-                    precioCarton: 0,
-                    porcentajeLinea: 30,
-                    porcentajeBingo: 70
-                })
+            const createRes = await fiestaPost(`/api/salas/${roomCode}/partidas`, {
+                premioObjetivo: 'BINGO',
+                precioCarton: 0,
+                porcentajeLinea: 30,
+                porcentajeBingo: 70
             });
             const createData = await createRes.json();
 
@@ -1417,9 +1408,7 @@ const App = () => {
             saveFiestaHost({ roomCode, roomName, roomPin, partidaId: gameId });
 
             // 2. Start the game
-            const startRes = await fetch(`/api/partidas/${gameId}/comenzar`, {
-                method: 'POST'
-            });
+            const startRes = await fiestaPost(`/api/partidas/${gameId}/comenzar`);
             const startData = await startRes.json();
 
             if (!startData.exito) {

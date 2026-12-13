@@ -1,4 +1,7 @@
 export const english = {
+    "Token CSRF no válido. Recarga la página.": "Session expired. Refresh the page.",
+    "La sesión ha caducado. Vuelve a intentarlo.": "Session expired. Please try again.",
+    "Demasiados intentos de acceso. Espera unos minutos antes de volver a intentarlo.": "Too many sign-in attempts. Wait a few minutes before trying again.",
     "Idioma": "Language",
     "Automático": "Automatic",
     "Desarrollado por": "Developed by",

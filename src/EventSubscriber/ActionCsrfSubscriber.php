@@ -9,15 +9,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
-/**
- * Las acciones del panel (liberar salas, cambiar PIN, ajustes) se lanzan con
- * fetch. Todo POST bajo /admin, salvo el login (que ya trae su propio token),
- * tiene que llevar la cabecera X-CSRF-Token que pinta base_admin.html.twig.
- */
-class AdminCsrfSubscriber implements EventSubscriberInterface
+// El firewall valida el login y el logout. Las acciones fetch usan tokens
+// de sesión separados para el panel y el juego.
+class ActionCsrfSubscriber implements EventSubscriberInterface
 {
-    public const TOKEN_ID = 'admin';
-
     public function __construct(
         private CsrfTokenManagerInterface $csrfTokenManager,
     ) {}
@@ -32,14 +27,21 @@ class AdminCsrfSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
 
-        if (!$event->isMainRequest()
-            || !$request->isMethod('POST')
-            || !str_starts_with($request->getPathInfo(), '/admin/')
-            || $request->getPathInfo() === '/admin/login') {
+        if (!$event->isMainRequest() || $request->isMethodSafe()) {
             return;
         }
 
-        $token = new CsrfToken(self::TOKEN_ID, (string) $request->headers->get('X-CSRF-Token'));
+        $route = (string) $request->attributes->get('_route');
+        $tokenId = match (true) {
+            str_starts_with($route, 'app_admin_') => 'admin',
+            str_starts_with($route, 'api_fiesta_') => 'fiesta',
+            default => null,
+        };
+        if ($tokenId === null) {
+            return;
+        }
+
+        $token = new CsrfToken($tokenId, (string) $request->headers->get('X-CSRF-Token'));
         if (!$this->csrfTokenManager->isTokenValid($token)) {
             $event->setResponse(new JsonResponse(['exito' => false, 'error' => 'Token CSRF no válido. Recarga la página.'], 403));
         }
