@@ -17,7 +17,7 @@ The backend uses Symfony 8.1, PHP 8.5 and PostgreSQL 18. Vite builds the React 1
 
 Install Docker with Compose. Run the following commands from the repository root in a fresh checkout. If you already have a `.env` file, keep it and compare it with [.env.example](.env.example).
 
-The development configuration binds Nginx and Vite to **10.10.10.1**. If your machine does not own that address, replace it in [docker-compose.yml](docker-compose.yml) with `127.0.0.1` for local use. For live reload, the browser must also be able to reach the Vite origin in [vite.config.js](vite.config.js). Use the same host for both.
+Docker Compose binds Nginx and Vite to **10.10.10.1** by default. To work on this machine only, set `BINGO_DEV_IP=127.0.0.1` in `.env` before starting Compose. Open the app using that exact IP on port 8163. Vite allows cross-origin requests only from that web origin and uses port 5175 for live reload.
 
 ```sh
 cp .env.example .env
@@ -54,7 +54,7 @@ pnpm build
 php -S 127.0.0.1:8000 -t public
 ```
 
-Open [the app](http://127.0.0.1:8000). For live reload, run `pnpm dev` in another terminal and align the Vite origin with the local port (5173). The checked-in origin uses the Docker port (5175).
+Open [the app](http://127.0.0.1:8000). For live reload, run `pnpm dev` in another terminal. Vite listens on `127.0.0.1:5173` and allows cross-origin requests from `http://127.0.0.1:8000` and `http://localhost:8000`.
 
 ## Verify a change
 

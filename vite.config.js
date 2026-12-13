@@ -4,6 +4,12 @@ import tailwindcss from '@tailwindcss/vite';
 import symfonyPlugin from 'vite-plugin-symfony';
 import path from 'path';
 
+// Compose publishes Vite and Symfony on the same address, at different ports.
+const dockerIp = process.env.BINGO_DEV_IP;
+const webOrigins = dockerIp
+  ? [`http://${dockerIp}:8163`]
+  : ['http://127.0.0.1:8000', 'http://localhost:8000'];
+
 export default defineConfig({
   plugins: [tailwindcss(), symfonyPlugin(), react()],
   base: '/build/',
@@ -39,13 +45,11 @@ export default defineConfig({
     },
   },
   server: {
-    host: '0.0.0.0',
+    host: '127.0.0.1',
     port: 5173,
     strictPort: true,
-    allowedHosts: 'all',
-    cors: true,
-    // El contenedor escucha en 5173, pero el host publica 5175. El navegador
-    // (en el host) debe cargar los assets del dev server por 5175.
-    origin: 'http://localhost:5175',
+    cors: { origin: webOrigins },
+    origin: dockerIp ? `http://${dockerIp}:5175` : 'http://127.0.0.1:5173',
+    ws: dockerIp ? { clientPort: 5175 } : {},
   },
 });
