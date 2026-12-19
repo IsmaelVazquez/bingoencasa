@@ -11,6 +11,18 @@
         ],
         "createdAt": "2026-12-19T14:57:07.372Z",
         "reason": "Existing brand treatment on the room code and the win banner. This upgrade did not change that typography."
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-19T15:07:33.516Z",
+        "reason": "Inter is the existing brand face, already in the CSS and the host screen before this upgrade. This task did not change typography."
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-19T15:07:33.525Z",
+        "reason": "Space Grotesk is the existing brand display face, already in the CSS and the player cards before this upgrade. This task did not change typography."
       }
     ]
   }
