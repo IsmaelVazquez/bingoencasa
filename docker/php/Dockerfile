@@ -1,14 +1,15 @@
-FROM php:8.5-fpm
+FROM php:8.6-fpm
 
-# Instalador robusto de extensiones PHP (maneja libs del sistema, xdebug y
-# versiones nuevas de PHP de forma fiable). Evita los fallos del compilado manual.
+# PHP 8.6 no trae pecl. Las extensiones del núcleo van con install-php-extensions
+# y Xdebug se compila con PIE (3.6.0alpha1 es la versión que soporta PHP 8.6).
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
-RUN chmod +x /usr/local/bin/install-php-extensions \
-    && install-php-extensions intl pdo_pgsql zip opcache mbstring xml xdebug
-
-# Utilidades del sistema para Composer y el entrypoint
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip gettext-base \
+COPY --from=ghcr.io/php/pie:bin /pie /usr/local/bin/pie
+RUN chmod +x /usr/local/bin/install-php-extensions /usr/local/bin/pie \
+    && install-php-extensions intl pdo_pgsql zip opcache mbstring xml \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends git unzip gettext-base $PHPIZE_DEPS \
+    && pie install --no-cache xdebug/xdebug:3.6.0alpha1 \
+    && apt-get purge -y --auto-remove $PHPIZE_DEPS \
     && rm -rf /var/lib/apt/lists/*
 
 

@@ -56,9 +56,9 @@ services:
         shm_size: 128mb
 
     vite:
-        image: node:24-alpine
+        image: node:26-alpine
         working_dir: /var/www/html
-        command: sh -c "corepack enable pnpm && pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0 --port 5173 --strictPort"
+        command: sh -c "npm install -g --allow-scripts=pnpm pnpm@12.26.0 && pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0 --port 5173 --strictPort"
         ports:
             - "${BINGO_DEV_IP:-10.10.10.1}:5175:5173"
         depends_on:

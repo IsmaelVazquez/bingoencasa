@@ -26,6 +26,7 @@
 ###> local tooling ###
 /.idea/
 /.vscode/
+/.codegraph/
 ###< local tooling ###
 
 ###> phpunit/phpunit ###

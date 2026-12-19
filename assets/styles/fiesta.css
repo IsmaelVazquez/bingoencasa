@@ -64,7 +64,23 @@ html, body {
 .f-overlay { background: rgba(5,6,9,0.9); backdrop-filter: blur(10px); }
 .f-btn-linea { background: rgba(47,212,227,0.16); border: 1px solid rgba(47,212,227,0.4); color: #8aeaf4; }
 .f-btn-bingo { background: rgba(255,206,77,0.16); border: 1px solid rgba(255,206,77,0.4); color: #ffe08a; }
-.f-btn:disabled { opacity: 0.4; }
+.f-btn { cursor: pointer; }
+.f-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+button:not(:disabled),
+[type="button"]:not(:disabled),
+[type="submit"]:not(:disabled),
+[type="reset"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+label {
+    cursor: pointer;
+}
+button:disabled,
+input:disabled,
+select:disabled {
+    cursor: not-allowed;
+}
 .f-falta { background: rgba(255,176,32,0.14); border: 1px solid rgba(255,176,32,0.4); color: #ffd089; }
 
 /* Botones de cantar: el primer toque los arma y la barra inferior marca los 3 s para confirmar. */

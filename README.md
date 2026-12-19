@@ -11,7 +11,7 @@ The app follows the first English or Spanish entry in the browser's language pre
 
 ## Run locally
 
-The backend uses Symfony 8.1, PHP 8.5 and PostgreSQL 18. Vite builds the React 19 host screen and the Tailwind CSS 4 styles shared with Twig. Use pnpm for all frontend commands.
+The backend uses Symfony 8.2, PHP 8.6 and PostgreSQL 18. Vite builds the React 19 host screen and the Tailwind CSS 4 styles shared with Twig. Use pnpm for all frontend commands.
 
 ### Docker Compose
 
@@ -36,13 +36,13 @@ The Vite service installs the locked frontend dependencies and starts the develo
 | PostgreSQL from the host | `127.0.0.1:54320` |
 | PostgreSQL from PHP | `db:5432` |
 
-For a phone test, open the host screen using an address reachable from the phone. The QR code uses that origin. A link pointing at localhost will open the phone itself. To test without a live Vite server, stop the `vite` service and build the assets with `docker compose run --rm --no-deps vite sh -c 'corepack enable pnpm && pnpm install --frozen-lockfile && pnpm build'`.
+For a phone test, open the host screen using an address reachable from the phone. The QR code uses that origin. A link pointing at localhost will open the phone itself. To test without a live Vite server, stop the `vite` service and build the assets with `docker compose run --rm --no-deps vite sh -c 'npm install -g --allow-scripts=pnpm pnpm@12.26.0 && pnpm install --frozen-lockfile && pnpm build'`.
 
-To access the optional admin panel, run `docker compose exec php php bin/console app:create-admin` and sign in at `/admin/login`. Use `docker compose logs -f php vite nginx` to investigate startup issues and `docker compose down` to stop the stack while keeping database data.
+To access the optional admin panel, run `docker compose exec php php bin/console app:create-admin` and sign in at `/admin/login`. Use `docker compose logs -f php vite nginx` to investigate startup issues and `docker compose down` to stop the stack while keeping database data. Node 26 does not ship Corepack, so the Vite service installs the pnpm version pinned in `package.json` with npm.
 
 ### Local toolchain
 
-Install PHP 8.5 with intl, pdo_pgsql, zip, mbstring and XML support, Composer 2, PostgreSQL 18, Node.js 24+ and the pnpm version pinned in [package.json](package.json). Copy the environment template and set `DATABASE_URL` to your local PostgreSQL connection. Use a dedicated database and a unique `APP_SECRET`.
+Install PHP 8.6 with intl, pdo_pgsql, zip, mbstring and XML support, Composer 2, PostgreSQL 18, Node.js 26+ and the pnpm version pinned in [package.json](package.json). Copy the environment template and set `DATABASE_URL` to your local PostgreSQL connection. Use a dedicated database and a unique `APP_SECRET`.
 
 ```sh
 composer install

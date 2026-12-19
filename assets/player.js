@@ -382,8 +382,35 @@ function deriveView() {
     return 'espera';
 }
 
+function playClaimSound(tipo) {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!playClaimSound.ctx || playClaimSound.ctx.state === 'closed') {
+            playClaimSound.ctx = new AC();
+        }
+        const ctx = playClaimSound.ctx;
+        if (ctx.state === 'suspended') ctx.resume();
+        const notes = tipo === 'BINGO' ? [523.25, 659.25, 783.99, 1046.5] : [392, 523.25, 659.25];
+        notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const amp = ctx.createGain();
+            const t0 = ctx.currentTime + i * 0.1;
+            osc.type = tipo === 'BINGO' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, t0);
+            amp.gain.setValueAtTime(0.14, t0);
+            amp.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
+            osc.connect(amp);
+            amp.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.34);
+        });
+    } catch (e) { /* sin audio */ }
+}
+
 async function reclamar(tipo) {
     if (!partidaId || cards.length === 0 || pendingClaim) return;
+    playClaimSound(tipo);
     const card = pickClaimCard(tipo);
     pendingClaim = tipo;
     pendingClaimAt = Date.now();

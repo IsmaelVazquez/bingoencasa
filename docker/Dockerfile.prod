@@ -4,14 +4,14 @@
 #   nginx -> solo public/, Traefik termina TLS delante
 # El desarrollo sigue en docker/php/Dockerfile y docker-compose.yml.
 
-FROM node:24-alpine AS assets
+FROM node:26-alpine AS assets
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN corepack enable pnpm && pnpm install --frozen-lockfile
+RUN npm install -g --allow-scripts=pnpm pnpm@12.26.0 && pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
-FROM php:8.5-fpm AS php-base
+FROM php:8.6-fpm AS php-base
 ENV COMPOSER_ALLOW_SUPERUSER=1
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
 RUN chmod +x /usr/local/bin/install-php-extensions \

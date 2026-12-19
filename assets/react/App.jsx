@@ -6,25 +6,47 @@ import QRCodeStyling from 'qr-code-styling';
 import logoB from '@assets/logo-b.png';
 import { ThraxCredit } from './ThraxCredit.jsx';
 
-const playSoundEffect = (type) => {
+let sharedAudioCtx = null;
+
+const getAudioContext = () => {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
+    if (!AudioContext) return null;
+    if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+        sharedAudioCtx = new AudioContext();
+    }
+    if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume();
+    }
+    return sharedAudioCtx;
+};
+
+const playTone = (ctx, freq, start, dur, type, level) => {
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    const t0 = ctx.currentTime + start;
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    amp.gain.setValueAtTime(level, t0);
+    amp.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(amp);
+    amp.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+};
+
+const playSoundEffect = (type) => {
     try {
-        const ctx = new AudioContext();
-        if (type === 'WIN') {
-            [0, 0.2, 0.4, 0.6].forEach((t, i) => {
-                const osc = ctx.createOscillator(); const gain = ctx.createGain();
-                osc.type = 'triangle'; osc.frequency.value = 523.25 * (1 + i * 0.25);
-                gain.gain.setValueAtTime(0.1, ctx.currentTime + t); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.5);
-                osc.connect(gain); gain.connect(ctx.destination); osc.start(ctx.currentTime + t); osc.stop(ctx.currentTime + t + 0.5);
-            });
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        if (type === 'WIN' || type === 'BINGO') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => playTone(ctx, freq, i * 0.12, 0.38, 'triangle', 0.14));
+        } else if (type === 'LINE') {
+            [392, 523.25, 659.25].forEach((freq, i) => playTone(ctx, freq, i * 0.09, 0.3, 'sine', 0.14));
+        } else if (type === 'PAUSE') {
+            playTone(ctx, 440, 0, 0.12, 'square', 0.05);
+            playTone(ctx, 330, 0.14, 0.18, 'square', 0.05);
         } else if (type === 'FAIL') {
-            [0, 0.3, 0.6].forEach((t, i) => {
-                const osc = ctx.createOscillator(); const gain = ctx.createGain();
-                osc.type = 'sawtooth'; osc.frequency.value = 200 - (i * 50);
-                gain.gain.setValueAtTime(0.1, ctx.currentTime + t); gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + t + 0.4);
-                osc.connect(gain); gain.connect(ctx.destination); osc.start(ctx.currentTime + t); osc.stop(ctx.currentTime + t + 0.4);
-            });
+            [220, 174.61, 130.81].forEach((freq, i) => playTone(ctx, freq, i * 0.16, 0.3, 'sawtooth', 0.06));
         }
     } catch (e) { console.error("Audio error", e); }
 };
@@ -133,7 +155,7 @@ const GlassButton = ({ children, onClick, active = false, variant = 'primary', d
         bingo: "bg-yellow-500/20 text-yellow-200 border-yellow-500/30 hover:bg-yellow-500/30 hover:border-yellow-400 hover:shadow-[0_0_15px_rgba(234,179,8,0.3)]",
         success: "bg-green-500/20 text-green-200 border-green-500/30 hover:bg-green-500/30",
     };
-    return <button {...rest} onClick={onClick} disabled={disabled} className={`${baseStyles} ${variants[variant]} ${disabled ? 'opacity-30 cursor-not-allowed transform-none' : ''} ${className}`}>{children}</button>;
+    return <button {...rest} type="button" onClick={onClick} disabled={disabled} className={`${baseStyles} ${variants[variant]} ${disabled ? 'opacity-30 cursor-not-allowed transform-none' : 'cursor-pointer'} ${className}`}>{children}</button>;
 };
 
 const Ball3D = ({ number, animate = false }) => (
@@ -752,12 +774,15 @@ const App = () => {
 
     const speakText = (text) => {
         if (!speechEnabled || !synth) return;
-        synth?.cancel();
+        synth.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = selectedVoice?.lang || voiceLocale();
         utterance.rate = 1.1;
         if (selectedVoice) utterance.voice = selectedVoice;
-        synth.speak(utterance);
+        // Chrome descarta speak() si va en el mismo turno que cancel().
+        window.setTimeout(() => {
+            if (speechEnabled) synth.speak(utterance);
+        }, 80);
     };
 
     const speakNumber = (num, onComplete) => {
@@ -802,8 +827,15 @@ const App = () => {
         }
         
         utterance.onerror = finish;
-        
-        synth.speak(utterance);
+
+        // Chrome descarta speak() si va en el mismo turno que cancel().
+        window.setTimeout(() => {
+            if (!speechEnabled || !synth) {
+                finish();
+                return;
+            }
+            synth.speak(utterance);
+        }, 80);
     };
 
     const drawBallRef = useRef(null);
@@ -903,6 +935,7 @@ const App = () => {
         if (gameStatus === 'PLAYING') {
             setGameStatus('PAUSED');
             synth?.cancel();
+            playSoundEffect('PAUSE');
         } else if (drawnNumbers.length < 90) {
             setGameStatus('PLAYING');
             setCheckType(null);
@@ -947,6 +980,7 @@ const App = () => {
         setCardNotFound(false);
         setResultPopup(null);
         synth?.cancel();
+        playSoundEffect(type === 'LÍNEA' ? 'LINE' : 'BINGO');
         speakText(type === 'LÍNEA' ? t('¡Han cantado línea!') : t('¡Han cantado bingo!'));
     };
 

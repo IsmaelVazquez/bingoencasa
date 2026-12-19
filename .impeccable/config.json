@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "assets/react/App.jsx"
+        ],
+        "createdAt": "2026-12-19T14:57:07.372Z",
+        "reason": "Existing brand treatment on the room code and the win banner. This upgrade did not change that typography."
+      }
+    ]
+  }
+}
